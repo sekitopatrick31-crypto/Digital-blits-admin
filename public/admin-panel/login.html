@@ -1,153 +1,258 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f4f6f8" />
-  <title>Sign in | Stacks Admin</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c32">
+
+  <title>Digital-Blitz | Administrator Login</title>
+
   <style>
     :root {
-      color-scheme: light;
-      --page: #f4f6f8;
+      --primary: #0878ed;
+      --primary-hover: #0064d5;
+      --text: #202b3a;
+      --muted: #758297;
+      --border: #dce4ef;
       --surface: #ffffff;
-      --surface-muted: #f7f8fa;
-      --text: #202a35;
-      --text-muted: #687586;
-      --border: #e3e8ee;
-      --accent: #159d91;
-      --accent-hover: #11877d;
-      --accent-soft: #e8f5f3;
-      --danger: #b93838;
-      --danger-bg: #fff0f0;
-      --success: #18794e;
-      --success-bg: #eaf6ef;
-      --shadow: 0 18px 50px rgba(24, 39, 56, 0.10);
-      --focus: 0 0 0 3px rgba(21, 157, 145, 0.16);
+      --danger: #c03939;
+      --success: #16845b;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    html,
-    body {
+    html, body {
       min-height: 100%;
-      margin: 0;
     }
 
     body {
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 32px;
-      background: var(--page);
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      position: relative;
+      isolation: isolate;
+      overflow-x: hidden;
+
+      font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+
+      background: #101c32;
       color: var(--text);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
     }
 
-    .login-shell {
-      width: min(100%, 920px);
-      min-height: 540px;
-      display: grid;
-      grid-template-columns: 0.92fr 1.08fr;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
+    /* BACKGROUND IMAGE */
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -5px;
+      z-index: -2;
+
+      background:
+        url("assets/digital-blitz-login-bg.jpg")
+        center center / cover no-repeat;
+
+      filter: brightness(.72) saturate(.9);
     }
+
+    /* BACKGROUND OVERLAY */
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+
+      background:
+        linear-gradient(
+          115deg,
+          rgba(5, 17, 35, .82),
+          rgba(7, 26, 52, .47),
+          rgba(4, 14, 30, .75)
+        );
+    }
+
+    /* MAIN CONTAINER */
+
+    .login-shell {
+      width: min(100%, 1020px);
+      min-height: 580px;
+
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+
+      overflow: hidden;
+
+      background: rgba(255,255,255,.97);
+
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 14px;
+
+      box-shadow:
+        0 30px 90px rgba(0,0,0,.4);
+    }
+
+    /* BRAND PANEL */
 
     .brand-panel {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 42px;
-      color: #f4f7fa;
-      background: #202a35;
+
+      padding: 48px;
+
+      color: #ffffff;
+
+      background:
+        linear-gradient(
+          145deg,
+          rgba(12, 36, 69, .98),
+          rgba(7, 22, 43, .98)
+        );
     }
 
     .brand {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 12px;
-      width: fit-content;
-      color: inherit;
+      gap: 13px;
+
+      color: #ffffff;
       text-decoration: none;
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
+
       display: grid;
       place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #ffffff;
-      font-size: 17px;
-      font-weight: 750;
-      letter-spacing: -0.04em;
+
+      border-radius: 10px;
+
+      background: linear-gradient(
+        135deg,
+        #00a7ff,
+        #0865d9
+      );
+
+      color: white;
+      font-size: 23px;
+      font-weight: 800;
     }
 
     .brand-name {
-      font-size: 15px;
-      font-weight: 650;
-      letter-spacing: -0.02em;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -.6px;
+    }
+
+    .brand-name span {
+      color: #1598ff;
     }
 
     .brand-copy {
-      max-width: 330px;
+      max-width: 390px;
       margin: auto 0;
-      padding: 58px 0;
+      padding: 55px 0;
     }
 
     .eyebrow {
-      margin: 0 0 14px;
-      color: #9eabb9;
+      margin-bottom: 17px;
+
+      color: #54b8ff;
+
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      font-weight: 750;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
     }
 
     .brand-copy h1 {
-      max-width: 330px;
-      margin: 0;
       color: #ffffff;
-      font-size: clamp(27px, 3vw, 35px);
-      font-weight: 650;
-      line-height: 1.16;
-      letter-spacing: -0.045em;
+
+      font-size: clamp(29px, 3.2vw, 39px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -1px;
+    }
+
+    .brand-copy h1 span {
+      color: #1598ff;
     }
 
     .brand-copy p {
-      max-width: 310px;
-      margin: 18px 0 0;
-      color: #b8c2cd;
+      max-width: 350px;
+      margin-top: 19px;
+
+      color: #b8c9de;
+
       font-size: 14px;
-      line-height: 1.7;
+      line-height: 1.8;
+    }
+
+    /* FEATURE LIST */
+
+    .features {
+      display: grid;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+
+      color: #e0eaf7;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+
+      display: grid;
+      place-items: center;
+
+      border-radius: 8px;
+
+      background: rgba(17, 125, 240, .2);
+      border: 1px solid rgba(65, 159, 255, .2);
+
+      color: #43b6ff;
+      font-size: 16px;
     }
 
     .brand-footer {
-      color: #9eabb9;
-      font-size: 12px;
-      line-height: 1.5;
+      color: #849bb8;
+      font-size: 11px;
     }
+
+    /* FORM PANEL */
 
     .form-panel {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 54px 58px;
+
+      padding: 55px 60px;
+
       background: var(--surface);
     }
 
     .login-content {
       width: 100%;
-      max-width: 350px;
+      max-width: 370px;
     }
 
     .mobile-brand {
@@ -155,139 +260,269 @@
     }
 
     .login-heading {
-      margin: 0;
       color: var(--text);
-      font-size: 25px;
-      font-weight: 680;
-      line-height: 1.25;
-      letter-spacing: -0.035em;
+
+      font-size: 29px;
+      font-weight: 750;
+      letter-spacing: -.9px;
     }
 
     .login-intro {
-      margin: 9px 0 30px;
-      color: var(--text-muted);
+      margin: 11px 0 34px;
+
+      color: var(--muted);
+
       font-size: 14px;
       line-height: 1.6;
     }
 
+    /* INPUTS */
+
     .field {
-      margin-bottom: 19px;
+      margin-bottom: 21px;
     }
 
     .field label {
       display: block;
-      margin-bottom: 8px;
-      color: #354252;
+      margin-bottom: 9px;
+
+      color: #344255;
+
       font-size: 13px;
-      font-weight: 620;
+      font-weight: 650;
+    }
+
+    .input-wrap {
+      position: relative;
     }
 
     .field input {
-      display: block;
       width: 100%;
-      height: 45px;
-      margin: 0;
-      padding: 0 13px;
-      border: 1px solid #d8e0e8;
-      border-radius: 7px;
+      height: 49px;
+
+      padding: 0 15px;
+
+      border: 1px solid var(--border);
+      border-radius: 8px;
+
       outline: none;
-      background: #ffffff;
+
+      background: #f9fbfd;
       color: var(--text);
+
       font: inherit;
       font-size: 14px;
-      font-weight: 450;
-      box-shadow: none;
-      transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+
+      transition:
+        border-color .18s,
+        box-shadow .18s,
+        background .18s;
     }
 
     .field input::placeholder {
-      color: #9aa5b1;
-      opacity: 1;
+      color: #a0adbd;
     }
 
     .field input:hover {
-      border-color: #bdc9d5;
+      border-color: #b9c9db;
     }
 
     .field input:focus {
-      border-color: var(--accent);
-      box-shadow: var(--focus);
+      border-color: var(--primary);
+
+      background: #ffffff;
+
+      box-shadow:
+        0 0 0 3px rgba(8,120,237,.12);
     }
+
+    /* PASSWORD VISIBILITY */
+
+    .password-input {
+      padding-right: 48px !important;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 13px;
+
+      transform: translateY(-50%);
+
+      border: 0;
+      background: transparent;
+
+      color: #8391a4;
+      cursor: pointer;
+
+      font-size: 13px;
+    }
+
+    .password-toggle:hover {
+      color: var(--primary);
+    }
+
+    /* SIGN IN BUTTON */
 
     .login-button {
       width: 100%;
-      min-height: 45px;
-      margin-top: 5px;
-      padding: 0 18px;
-      border: 1px solid var(--accent);
-      border-radius: 7px;
-      background: var(--accent);
+      height: 49px;
+
+      margin-top: 7px;
+
+      border: none;
+      border-radius: 8px;
+
+      background: linear-gradient(
+        105deg,
+        #0878ed,
+        #075be5
+      );
+
       color: #ffffff;
+
       font: inherit;
       font-size: 14px;
-      font-weight: 650;
-      letter-spacing: 0.005em;
+      font-weight: 700;
+
       cursor: pointer;
-      box-shadow: none;
-      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
+
+      box-shadow:
+        0 5px 15px rgba(8,120,237,.18);
+
+      transition:
+        background .18s,
+        transform .18s,
+        box-shadow .18s;
     }
 
-    .login-button:hover:enabled {
-      border-color: var(--accent-hover);
-      background: var(--accent-hover);
-      box-shadow: none;
+    .login-button:hover:not(:disabled) {
+      background: linear-gradient(
+        105deg,
+        #0067dc,
+        #064cc9
+      );
+
+      box-shadow:
+        0 7px 19px rgba(8,120,237,.25);
+
+      transform: translateY(-1px);
     }
 
-    .login-button:active:enabled {
-      transform: translateY(1px);
-    }
-
-    .login-button:focus-visible {
-      outline: none;
-      box-shadow: var(--focus);
+    .login-button:active:not(:disabled) {
+      transform: translateY(0);
     }
 
     .login-button:disabled {
-      opacity: 0.72;
+      opacity: .7;
       cursor: wait;
     }
 
+    /* FEEDBACK MESSAGES */
+
     .message {
-      min-height: 0;
-      margin: 14px 0 0;
+      margin-top: 14px;
       padding: 0;
-      border-radius: 6px;
+
+      border-radius: 7px;
+
       font-size: 13px;
       line-height: 1.5;
-      text-align: left;
     }
 
     .message:not(:empty) {
-      padding: 10px 12px;
+      padding: 11px 13px;
     }
 
     .message.error {
-      border: 1px solid #f2d0d0;
-      background: var(--danger-bg);
       color: var(--danger);
+      background: #fff0f0;
+      border: 1px solid #f2d0d0;
     }
 
     .message.success {
-      border: 1px solid #cce8d7;
-      background: var(--success-bg);
       color: var(--success);
+      background: #eaf6ef;
+      border: 1px solid #cce8d7;
     }
 
-    @media (max-width: 700px) {
+    /* SECURITY FOOTER */
+
+    .security-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+
+      margin-top: 31px;
+
+      color: #8794a5;
+      font-size: 11px;
+    }
+
+    .security-dot {
+      width: 7px;
+      height: 7px;
+
+      border-radius: 50%;
+      background: #159d91;
+    }
+
+    /* DARK MODE */
+
+    @media (prefers-color-scheme: dark) {
+      .login-shell {
+        background: #1d2939;
+        border-color: rgba(255,255,255,.12);
+      }
+
+      .form-panel {
+        background: #1d2939;
+      }
+
+      .login-heading {
+        color: #f0f4fa;
+      }
+
+      .login-intro {
+        color: #a5b2c3;
+      }
+
+      .field label {
+        color: #dce5f0;
+      }
+
+      .field input {
+        color: #f0f4fa;
+        background: #152235;
+        border-color: #394b63;
+      }
+
+      .field input:focus {
+        background: #17283e;
+        border-color: #298bf0;
+      }
+
+      .password-toggle {
+        color: #a5b2c3;
+      }
+
+      .security-note {
+        color: #a5b2c3;
+      }
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 760px) {
       body {
         padding: 20px;
       }
 
       .login-shell {
-        width: min(100%, 440px);
-        min-height: 0;
+        width: min(100%, 460px);
+        min-height: auto;
         grid-template-columns: 1fr;
-        border-radius: 10px;
       }
 
       .brand-panel {
@@ -295,92 +530,37 @@
       }
 
       .form-panel {
-        padding: 38px 30px 34px;
+        padding: 42px 32px 36px;
       }
 
       .mobile-brand {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
         margin-bottom: 35px;
-        color: var(--text);
       }
 
       .mobile-brand .brand-mark {
-        border-color: #dce5e9;
-        background: #edf5f4;
-        color: #167f76;
+        width: 40px;
+        height: 40px;
       }
 
       .mobile-brand .brand-name {
         color: var(--text);
       }
 
-      .login-intro {
-        margin-bottom: 25px;
+      .login-heading {
+        font-size: 26px;
       }
     }
 
-    @media (max-width: 380px) {
+    @media (max-width: 390px) {
       body {
         padding: 12px;
       }
 
       .form-panel {
-        padding: 30px 22px 26px;
-      }
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        color-scheme: dark;
-        --page: #111827;
-        --surface: #1f2937;
-        --surface-muted: #293548;
-        --text: #edf2f7;
-        --text-muted: #a3afbd;
-        --border: #354254;
-        --accent: #4b91d1;
-        --accent-hover: #397fbe;
-        --accent-soft: #20384b;
-        --danger: #ffb4b4;
-        --danger-bg: #402b31;
-        --success: #9cdbb5;
-        --success-bg: #203a31;
-        --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
-        --focus: 0 0 0 3px rgba(75, 145, 209, 0.2);
-      }
-
-      .login-shell {
-        border-color: var(--border);
-      }
-
-      .brand-panel {
-        background: #151e2b;
-      }
-
-      .field label {
-        color: #d5dde6;
-      }
-
-      .field input {
-        border-color: #465365;
-        background: #182231;
-        color: var(--text);
-      }
-
-      .field input:hover {
-        border-color: #64758a;
-      }
-
-      .field input:focus {
-        border-color: var(--accent);
-      }
-
-      .mobile-brand .brand-mark {
-        border-color: #405165;
-        background: #29394b;
-        color: #a8d2f2;
+        padding: 32px 23px;
       }
     }
 
@@ -388,155 +568,368 @@
       *,
       *::before,
       *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
       }
     }
   </style>
 </head>
+
 <body>
+
   <main class="login-shell">
-    <aside class="brand-panel" aria-label="Stacks Admin">
-      <a class="brand" href="#" aria-label="Stacks Admin home">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span class="brand-name">Stacks Admin</span>
+
+    <!-- BRANDING -->
+
+    <aside class="brand-panel">
+
+      <a href="#" class="brand">
+        <span class="brand-mark">D</span>
+
+        <span class="brand-name">
+          Digital-<span>Blitz</span>
+        </span>
       </a>
 
       <div class="brand-copy">
-        <p class="eyebrow">Administration workspace</p>
-        <h1>Everything you need to manage your platform.</h1>
-        <p>Sign in to manage users, products, tasks and account activity from one place.</p>
-      </div>
 
-      <div class="brand-footer">Authorized access only.</div>
-    </aside>
-
-    <section class="form-panel" aria-labelledby="loginHeading">
-      <div class="login-content">
-        <div class="mobile-brand" aria-label="Stacks Admin">
-          <span class="brand-mark" aria-hidden="true">S</span>
-          <span class="brand-name">Stacks Admin</span>
+        <div class="eyebrow">
+          Administration Workspace
         </div>
 
-        <h2 class="login-heading" id="loginHeading">Welcome back</h2>
-        <p class="login-intro">Enter your administrator credentials to continue.</p>
+        <h1>
+          Powerful Administration
+          for a <span>Smarter</span> Platform.
+        </h1>
+
+        <p>
+          Manage users, products, tasks and account
+          activity with ease from one organized
+          administration workspace.
+        </p>
+
+        <div class="features">
+
+          <div class="feature">
+            <span class="feature-icon">✓</span>
+            Secure Access
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">⚡</span>
+            Reliable Control
+          </div>
+
+          <div class="feature">
+            <span class="feature-icon">↗</span>
+            Enhanced Performance
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="brand-footer">
+        © <span id="currentYear"></span>
+        Digital-Blitz. All rights reserved.
+      </div>
+
+    </aside>
+
+    <!-- LOGIN FORM -->
+
+    <section class="form-panel">
+
+      <div class="login-content">
+
+        <div class="mobile-brand">
+
+          <span class="brand-mark">D</span>
+
+          <span class="brand-name">
+            Digital-<span>Blitz</span>
+          </span>
+
+        </div>
+
+        <h2 class="login-heading">
+          Welcome Back
+        </h2>
+
+        <p class="login-intro">
+          Sign in to your administrator account.
+        </p>
 
         <form id="loginForm" novalidate>
+
           <div class="field">
-            <label for="username">Username</label>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              placeholder="Enter your username"
-              autocomplete="username"
-              autocapitalize="none"
-              spellcheck="false"
-              required
-            />
+
+            <label for="username">
+              Username
+            </label>
+
+            <div class="input-wrap">
+
+              <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter your username"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              >
+
+            </div>
+
           </div>
 
           <div class="field">
-            <label for="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-              autocomplete="current-password"
-              required
-            />
+
+            <label for="password">
+              Password
+            </label>
+
+            <div class="input-wrap">
+
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="password-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              >
+
+              <button
+                type="button"
+                class="password-toggle"
+                id="passwordToggle"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+
+            </div>
+
           </div>
 
-          <button class="login-button" id="loginBtn" type="submit">Sign in</button>
-          <p class="message" id="errorMsg" role="status" aria-live="polite"></p>
+          <button
+            type="submit"
+            class="login-button"
+            id="loginBtn"
+          >
+            Sign In
+          </button>
+
+          <p
+            class="message"
+            id="errorMsg"
+            role="status"
+            aria-live="polite"
+          ></p>
+
         </form>
+
+        <div class="security-note">
+
+          <span class="security-dot"></span>
+
+          Secure Administrator Access
+
+        </div>
+
       </div>
+
     </section>
+
   </main>
 
   <script>
-    const loginForm = document.getElementById("loginForm");
-    const usernameInput = document.getElementById("username");
-    const passwordInput = document.getElementById("password");
-    const errorMsg = document.getElementById("errorMsg");
-    const loginBtn = document.getElementById("loginBtn");
+
+    const loginForm =
+      document.getElementById("loginForm");
+
+    const usernameInput =
+      document.getElementById("username");
+
+    const passwordInput =
+      document.getElementById("password");
+
+    const errorMsg =
+      document.getElementById("errorMsg");
+
+    const loginBtn =
+      document.getElementById("loginBtn");
+
+    const passwordToggle =
+      document.getElementById("passwordToggle");
 
     let isSubmitting = false;
 
+    // CURRENT YEAR
+
+    document.getElementById("currentYear").textContent =
+      new Date().getFullYear();
+
+    // PASSWORD VISIBILITY
+
+    passwordToggle.addEventListener("click", () => {
+
+      const visible =
+        passwordInput.type === "text";
+
+      passwordInput.type =
+        visible ? "password" : "text";
+
+      passwordToggle.textContent =
+        visible ? "Show" : "Hide";
+
+      passwordToggle.setAttribute(
+        "aria-label",
+        visible ? "Show password" : "Hide password"
+      );
+
+    });
+
+    // FEEDBACK
+
     function showMessage(message, type = "error") {
+
       errorMsg.textContent = message;
-      errorMsg.className = message ? `message ${type}` : "message";
+
+      errorMsg.className = message
+        ? `message ${type}`
+        : "message";
+
     }
 
+    // AUTHENTICATION
+
     async function login(event) {
-      if (event) event.preventDefault();
+
+      event.preventDefault();
+
       if (isSubmitting) return;
 
-      const username = usernameInput.value.trim();
-      const password = passwordInput.value;
+      const username =
+        usernameInput.value.trim();
+
+      const password =
+        passwordInput.value;
 
       if (!username || !password) {
-        showMessage("Enter your username and password to continue.");
+
+        showMessage(
+          "Please enter your username and password."
+        );
+
         (!username ? usernameInput : passwordInput).focus();
+
         return;
+
       }
 
       isSubmitting = true;
+
       showMessage("");
+
       loginBtn.disabled = true;
-      loginBtn.textContent = "Signing in…";
+      loginBtn.textContent = "Signing In...";
 
       let authenticated = false;
 
       try {
+
         const res = await fetch("/admin/login", {
+
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
           credentials: "include",
-          body: JSON.stringify({ username, password })
+
+          body: JSON.stringify({
+            username,
+            password
+          })
+
         });
 
-        if (res.type === "opaque") {
-          showMessage("The server could not be reached. Please try again.");
-          return;
-        }
-
         let data = {};
+
         try {
+
           data = await res.json();
+
         } catch (err) {
-          showMessage("The server returned an invalid response. Please try again.");
+
+          showMessage(
+            "The server returned an invalid response."
+          );
+
           return;
+
         }
 
         if (res.ok && data.success && data.token) {
-          localStorage.setItem("adminToken", data.token);
+
+          localStorage.setItem(
+            "adminToken",
+            data.token
+          );
+
           authenticated = true;
-          showMessage("Sign-in successful. Redirecting…", "success");
+
+          showMessage(
+            "Login successful. Redirecting...",
+            "success"
+          );
 
           window.setTimeout(() => {
-            window.location.href = "/admin-panel/index.html";
+
+            window.location.href =
+              "/admin-panel/index.html";
+
           }, 700);
+
         } else {
+
           showMessage(
-            data && data.message ? data.message : "The username or password is incorrect."
+            data && data.message
+              ? data.message
+              : "Incorrect username or password."
           );
+
         }
-      } catch (err) {
-        showMessage("Unable to connect to the server. Please try again.");
+
+      } catch (error) {
+
+        showMessage(
+          "Unable to connect to the server. Please try again."
+        );
+
       } finally {
+
         if (!authenticated) {
+
           isSubmitting = false;
+
           loginBtn.disabled = false;
-          loginBtn.textContent = "Sign in";
+          loginBtn.textContent = "Sign In";
+
         }
+
       }
+
     }
 
     loginForm.addEventListener("submit", login);
+
   </script>
+
 </body>
 </html>
