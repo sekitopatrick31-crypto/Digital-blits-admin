@@ -2,22 +2,29 @@
   --sidebar-width: 232px;
   --sidebar-width-collapsed: 76px;
   --appbar-height: 64px;
+
   --primary: #13785c;
   --primary-hover: #0f624a;
   --primary-soft: #e7f3ee;
   --accent: #24a67e;
+
   --bg: #f3f6f8;
   --card-bg: #ffffff;
   --muted: #697786;
   --text: #17232e;
   --border: #dde5ea;
+
   --success: #13785c;
   --danger: #c83d32;
+  --white: #ffffff;
+
   --shadow-sm: 0 2px 8px rgba(20, 35, 48, 0.04);
   --shadow-md: 0 12px 32px rgba(20, 35, 48, 0.08);
+
   --radius: 14px;
   --transition: 180ms;
   --font: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+
   --toast-bg: #17232e;
   --toast-color: #ffffff;
   --scroll-thumb: rgba(23, 35, 46, 0.16);
@@ -48,9 +55,11 @@ body.dark {
 
 html,
 body {
-  height: 100%;
   width: 100%;
+  height: 100%;
+  min-height: 100%;
   margin: 0;
+  overflow: hidden;
   font-family: var(--font);
   background: var(--bg);
   color: var(--text);
@@ -62,7 +71,7 @@ button,
 input,
 textarea,
 select {
-  font-family: inherit;
+  font: inherit;
 }
 
 button,
@@ -75,15 +84,17 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(19, 120, 92, 0.16);
+  outline: 3px solid rgba(19, 120, 92, 0.18);
   outline-offset: 2px;
 }
 
 .admin-root {
   display: flex;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
   background:
     radial-gradient(circle at 82% 8%, rgba(19, 120, 92, 0.045), transparent 20rem),
@@ -96,26 +107,30 @@ select:focus-visible {
   display: flex;
   width: var(--sidebar-width);
   min-width: var(--sidebar-width);
-  height: 100vh;
+  height: 100%;
+  min-height: 0;
+  flex: 0 0 var(--sidebar-width);
   flex-direction: column;
-  color: #ffffff;
   overflow: hidden;
+  color: #ffffff;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 24%),
     #15232d;
   border-right: 1px solid rgba(255, 255, 255, 0.055);
-  transition: width var(--transition), min-width var(--transition);
+  transition: width var(--transition), min-width var(--transition), flex-basis var(--transition);
 }
 
 .sidebar.collapsed {
   width: var(--sidebar-width-collapsed);
   min-width: var(--sidebar-width-collapsed);
+  flex-basis: var(--sidebar-width-collapsed);
 }
 
 .sidebar-logo {
   display: flex;
   height: var(--appbar-height);
   min-height: var(--appbar-height);
+  flex: 0 0 var(--appbar-height);
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
@@ -134,16 +149,23 @@ select:focus-visible {
   background: rgba(255, 255, 255, 0.075);
 }
 
+.sidebar-logo .svg-logo svg {
+  display: block;
+}
+
 .sidebar-logo-text {
+  overflow: hidden;
   color: #f7fafb;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sidebar-nav {
   display: flex;
+  min-height: 0;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 4px;
@@ -166,6 +188,7 @@ select:focus-visible {
 .sidebar-nav a {
   display: flex;
   min-height: 44px;
+  flex: 0 0 auto;
   align-items: center;
   gap: 11px;
   padding: 0 12px;
@@ -173,18 +196,25 @@ select:focus-visible {
   text-decoration: none;
   border: 1px solid transparent;
   border-radius: 9px;
-  transition: color var(--transition), background var(--transition), border var(--transition), transform var(--transition);
+  transition:
+    color var(--transition),
+    background var(--transition),
+    border-color var(--transition),
+    transform var(--transition);
 }
 
 .sidebar-nav a i {
   width: 20px;
+  flex: 0 0 20px;
   font-size: 15px;
   text-align: center;
 }
 
 .sidebar-nav a span {
+  overflow: hidden;
   font-size: 13px;
   font-weight: 600;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -233,6 +263,7 @@ select:focus-visible {
 .sidebar-btn i,
 .logout-btn i {
   width: 20px;
+  flex: 0 0 20px;
   text-align: center;
 }
 
@@ -261,39 +292,55 @@ select:focus-visible {
   padding: 0;
 }
 
+.workspace {
+  display: flex;
+  width: 0;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .appbar {
   position: relative;
   z-index: 90;
   display: flex;
   height: var(--appbar-height);
   min-height: var(--appbar-height);
+  flex: 0 0 var(--appbar-height);
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
   padding: 0 24px;
-  background: color-mix(in srgb, var(--card-bg) 94%, transparent);
+  background: var(--card-bg);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(16px);
 }
 
 .appbar .sidebar-toggle {
   display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   place-items: center;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.appbar .sidebar-toggle:hover {
+  background: var(--primary-soft);
+  border-color: rgba(19, 120, 92, 0.24);
 }
 
 .appbar-title {
   display: flex;
-  flex: 1;
+  min-width: 0;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: var(--text);
   font-size: 17px;
   font-weight: 700;
@@ -302,13 +349,16 @@ select:focus-visible {
 
 .appbar-title i {
   color: var(--primary);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .appbar-actions {
+  position: relative;
   display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .appbar-welcome {
@@ -317,15 +367,41 @@ select:focus-visible {
   white-space: nowrap;
 }
 
+#openAddUserBtn {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  color: #ffffff;
+  background: var(--primary);
+  border: 0;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+#openAddUserBtn:hover {
+  background: var(--primary-hover);
+  box-shadow: 0 5px 14px rgba(19, 120, 92, 0.16);
+  transform: translateY(-1px);
+}
+
 .appbar-profile {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   place-items: center;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 50%;
+  font-size: 17px;
   cursor: pointer;
 }
 
@@ -335,15 +411,17 @@ select:focus-visible {
 }
 
 .appbar-search input[type="text"] {
+  display: block;
   width: 220px;
-  height: 38px;
+  height: 40px;
   padding: 0 13px;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 9px;
   outline: none;
-  transition: border var(--transition), box-shadow var(--transition);
+  font-size: 13px;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .appbar-search input[type="text"]:focus {
@@ -370,7 +448,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   color: var(--text);
   font-size: 13px;
   cursor: pointer;
@@ -382,13 +460,14 @@ select:focus-visible {
 
 .profile-dropdown {
   position: absolute;
-  top: calc(var(--appbar-height) - 8px);
+  top: calc(100% + 8px);
   right: 20px;
   z-index: 999;
-  width: 220px;
   display: none;
-  background: var(--card-bg);
+  width: 220px;
+  overflow: hidden;
   color: var(--text);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow-md);
@@ -438,60 +517,54 @@ select:focus-visible {
 }
 
 .main-dashboard-content {
-  height: calc(100vh - var(--appbar-height));
-  flex: 1;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 24px;
-  background: var(--bg);
-}
-
-.main-frame-container {
-  height: calc(100vh - var(--appbar-height));
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  background: var(--bg);
-}
-
-#mainFrame {
-  width: 100%;
-  height: 100%;
-  background: transparent;
-  border: 0;
+  background:
+    radial-gradient(circle at 82% 8%, rgba(19, 120, 92, 0.035), transparent 20rem),
+    var(--bg);
+  overscroll-behavior: contain;
 }
 
 .overview-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-  margin-bottom: 20px;
+  margin: 0 0 20px;
 }
 
 .card {
   display: flex;
-  min-height: 118px;
+  min-width: 0;
+  min-height: 132px;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
   padding: 18px;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: transform var(--transition), box-shadow var(--transition), border var(--transition);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: rgba(19, 120, 92, 0.24);
   box-shadow: var(--shadow-md);
 }
 
 .card-title {
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 650;
@@ -499,13 +572,19 @@ select:focus-visible {
 
 .card-title i {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   place-items: center;
   color: var(--primary);
   background: var(--primary-soft);
-  border-radius: 9px;
-  font-size: 13px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.card-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-value {
@@ -519,11 +598,84 @@ select:focus-visible {
 .dashboard-charts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 16px;
+  margin: 0;
 }
 
 .chart-card {
-  min-height: 290px;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  height: 340px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  overflow: hidden;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-card-heading {
+  display: flex;
+  min-height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chart-card-heading strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chart-card-heading span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.chart-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.main-frame-container {
+  display: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#mainFrame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* Shared styles for content loaded inside admin pages */
+.admin-section {
+  margin-top: 20px;
   padding: 18px;
   background: var(--card-bg);
   border: 1px solid var(--border);
@@ -531,39 +683,38 @@ select:focus-visible {
   box-shadow: var(--shadow-sm);
 }
 
-.chart-card > div {
-  color: var(--text);
-  font-size: 14px;
-}
-
-.admin-section,
-.modal .modal-content,
-.add-user-panel,
-.profile-dropdown {
-  background: var(--card-bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-}
-
-.admin-section {
-  border-radius: var(--radius);
-  padding: 18px;
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .section-header h2 {
+  flex: 1;
+  margin: 0;
   color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  background: transparent;
 }
 
 th,
 td {
   padding: 12px 10px;
   text-align: left;
+  vertical-align: middle;
   border-bottom: 1px solid var(--border);
 }
 
@@ -571,35 +722,26 @@ th {
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 input[type="text"],
 input[type="number"],
+input[type="password"],
 textarea,
-select,
-.add-user-panel input,
-.add-user-panel select,
-.modal .modal-content input,
-.modal .modal-content textarea,
-.modal .modal-content select {
+select {
   color: var(--text);
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
   outline: none;
-  transition: border var(--transition), box-shadow var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 input:focus,
 textarea:focus,
-select:focus,
-.modal .modal-content input:focus,
-.modal .modal-content textarea:focus,
-.modal .modal-content select:focus,
-.add-user-panel input:focus,
-.add-user-panel select:focus {
+select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(19, 120, 92, 0.1);
 }
@@ -607,10 +749,9 @@ select:focus,
 .add-btn,
 .export-btn,
 .bulk-btn,
-.btn-primary,
-#openAddUserBtn {
+.btn-primary {
   color: #ffffff;
-  background: var(--primary) !important;
+  background: var(--primary);
   border: 0;
   border-radius: 8px;
   font-weight: 650;
@@ -621,9 +762,8 @@ select:focus,
 .add-btn:hover,
 .export-btn:hover,
 .bulk-btn:hover,
-.btn-primary:hover,
-#openAddUserBtn:hover {
-  background: var(--primary-hover) !important;
+.btn-primary:hover {
+  background: var(--primary-hover);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(19, 120, 92, 0.16);
 }
@@ -652,23 +792,179 @@ select:focus,
   background: rgba(200, 61, 50, 0.1);
 }
 
-.modal,
+.action-icons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  padding: 6px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--primary-soft);
+}
+
+.bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Add-user modal */
 .add-user-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
   background: rgba(6, 15, 22, 0.58);
   backdrop-filter: blur(8px);
 }
 
-.modal .modal-content,
 .add-user-panel {
+  width: 420px;
+  max-width: 100%;
+  max-height: calc(100vh - 40px);
+  padding: 22px;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
   border-radius: 16px;
+  box-shadow: var(--shadow-md);
+}
+
+.modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.add-user-panel h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+}
+
+.modal-heading button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.add-user-panel .form-row {
+  margin-bottom: 13px;
+}
+
+.add-user-panel label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.add-user-panel label span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.add-user-panel input,
+.add-user-panel select {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+}
+
+.add-user-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.add-user-actions button {
+  min-height: 38px;
+  padding: 0 13px;
+}
+
+.modal-message {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* General modal styles for other admin content */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 15, 22, 0.58);
+  backdrop-filter: blur(8px);
+}
+
+.modal .modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  padding: 26px;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+}
+
+.modal .close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  color: var(--muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.modal .modal-content input,
+.modal .modal-content select,
+.modal .modal-content textarea {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
 }
 
 .toast {
-  visibility: hidden;
   position: fixed;
   z-index: 9999;
   left: 50%;
   bottom: 28px;
+  visibility: hidden;
   min-width: 180px;
   padding: 11px 16px;
   opacity: 0;
@@ -689,9 +985,37 @@ select:focus,
   transform: translate(-50%, 0);
 }
 
+.hidden {
+  display: none !important;
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(-5px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 ::-webkit-scrollbar {
@@ -701,8 +1025,8 @@ select:focus,
 
 ::-webkit-scrollbar-thumb {
   background: var(--scroll-thumb);
-  border-radius: 999px;
   border: 3px solid transparent;
+  border-radius: 999px;
   background-clip: padding-box;
 }
 
@@ -724,16 +1048,19 @@ select:focus,
 
   .sidebar {
     position: fixed;
-    left: 0;
     top: 0;
     bottom: 0;
+    left: 0;
     width: var(--sidebar-width-collapsed);
     min-width: var(--sidebar-width-collapsed);
+    flex-basis: var(--sidebar-width-collapsed);
   }
 
   .sidebar.show {
     width: 210px;
     min-width: 210px;
+    flex-basis: 210px;
+    box-shadow: 6px 0 30px rgba(0, 0, 0, 0.25);
   }
 
   .sidebar.show .sidebar-logo {
@@ -752,10 +1079,17 @@ select:focus,
   .sidebar.show .sidebar-btn,
   .sidebar.show .logout-btn {
     justify-content: flex-start;
-    padding: 0 12px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .workspace {
+    width: calc(100% - var(--sidebar-width-collapsed));
+    margin-left: var(--sidebar-width-collapsed);
   }
 
   .appbar {
+    gap: 12px;
     padding: 0 14px;
   }
 
@@ -767,29 +1101,78 @@ select:focus,
     width: 180px;
   }
 
-  .main-dashboard-content,
-  .main-frame-container {
-    width: calc(100% - 76px);
-    margin-left: 76px;
+  .main-dashboard-content {
+    padding: 18px;
   }
 }
 
 @media (max-width: 680px) {
+  .appbar {
+    gap: 8px;
+    padding: 0 10px;
+  }
+
   .appbar-title {
+    gap: 7px;
     font-size: 15px;
+  }
+
+  .appbar-actions {
+    gap: 7px;
   }
 
   .appbar-search {
     display: none;
   }
 
+  #openAddUserBtn {
+    min-height: 36px;
+    padding: 0 10px;
+  }
+
+  .appbar-profile {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
   .main-dashboard-content {
-    padding: 16px 12px;
+    padding: 14px 12px;
   }
 
   .overview-cards,
   .dashboard-charts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    min-height: 112px;
+  }
+
+  .chart-card {
+    height: 300px;
+  }
+}
+
+@media (max-width: 420px) {
+  .appbar-title span {
+    display: none;
+  }
+
+  .appbar-title {
+    flex: 0 0 auto;
+  }
+
+  .overview-cards {
+    gap: 10px;
+  }
+
+  .dashboard-charts {
+    gap: 12px;
+  }
+
+  .add-user-panel {
+    padding: 18px;
   }
 }
 
