@@ -1,175 +1,1003 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Service Links — Admin</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="UTF-8" />
+  <title>Service Links · Digital-Blitz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; margin:20px; background:#0b1220; color:#e6eef8; }
-    .card { background:#071226; padding:16px; border-radius:8px; max-width:900px; margin:0 auto; box-shadow:0 8px 30px rgba(0,0,0,0.5); }
-    h1{margin:0 0 12px}
-    textarea{ width:100%; height:260px; border-radius:8px; padding:12px; box-sizing:border-box; background:#081226; color:#e6eef8; border:1px solid #243449; font-family:monospace; font-size:13px; }
-    textarea.light { background:#fff; color:#0b1724; border:1px solid #dfe6f2; }
-    .controls{ display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap }
-    button{ padding:8px 12px; border-radius:8px; border:0; cursor:pointer; background:#0f62ff;color:#fff; }
-    button.secondary{ background:transparent; border:1px solid #243449; color:#e6eef8; }
-    .muted{ color:#9fb0c9; font-size:13px }
-    .danger{ background:#e55353; }
-    .inline{ display:flex; gap:8px; align-items:center; }
-    .key-input{ padding:6px 8px; border-radius:6px; border:1px solid #243449; background:#0b1220; color:#e6eef8; }
-    .light .key-input{ background:#fff; color:#0b1724; border:1px solid #dfe6f2; }
-    pre.json-preview{ background:#071226; color:#cfe3ff; padding:12px; border-radius:8px; overflow:auto; border:1px solid #243449; }
+    :root {
+      --page-bg: #f3f6f8;
+      --panel-bg: #ffffff;
+      --panel-soft: #f8fafb;
+      --editor-bg: #ffffff;
+      --text: #17232e;
+      --muted: #697786;
+      --line: #dde5ea;
+      --primary: #13785c;
+      --primary-hover: #0f624a;
+      --primary-soft: #e8f3ef;
+      --danger: #c83d32;
+      --danger-soft: #fcedeb;
+      --shadow: 0 12px 36px rgba(24, 42, 54, 0.08);
+    }
+
+    html.dark,
+    body.dark {
+      --page-bg: #0f1720;
+      --panel-bg: #18232d;
+      --panel-soft: #111c26;
+      --editor-bg: #0d1721;
+      --text: #edf3f6;
+      --muted: #9daaba;
+      --line: #293947;
+      --primary: #55d0a6;
+      --primary-hover: #70ddb8;
+      --primary-soft: rgba(85, 208, 166, 0.12);
+      --danger: #ff9187;
+      --danger-soft: rgba(255, 145, 135, 0.12);
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--page-bg);
+      font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(19, 120, 92, 0.16);
+      outline-offset: 2px;
+    }
+
+    .main-content {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .dashboard-container {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .admin-section {
+      display: flex;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      min-height: 72px;
+      flex: 0 0 72px;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .editor-layout {
+      display: grid;
+      min-height: 0;
+      flex: 1 1 auto;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .editor-layout.preview-open {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
+    }
+
+    .editor-panel,
+    .preview-panel {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .editor-panel {
+      gap: 10px;
+    }
+
+    .editor-heading,
+    .preview-heading {
+      display: flex;
+      min-height: 36px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .editor-heading strong,
+    .preview-heading strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    #jsonArea {
+      width: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+      resize: none;
+      padding: 16px;
+      color: var(--text);
+      background: var(--editor-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    #jsonArea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .preview-panel {
+      display: none;
+      gap: 10px;
+    }
+
+    .editor-layout.preview-open .preview-panel {
+      display: flex;
+    }
+
+    .preview-scroll {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 14px;
+      background: var(--editor-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    #jsonPreview {
+      margin: 0;
+      color: var(--text);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 12px 20px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .primary-actions,
+    .add-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .primary-actions {
+      justify-content: flex-start;
+    }
+
+    .add-link {
+      justify-content: flex-end;
+    }
+
+    .key-input {
+      width: 170px;
+      height: 40px;
+      padding: 0 10px;
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .key-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .action-btn,
+    .secondary-btn,
+    .danger-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 650;
+      transition: 180ms ease;
+    }
+
+    .action-btn {
+      color: #ffffff;
+      background: var(--primary);
+      border: 0;
+    }
+
+    .action-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn {
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+    }
+
+    .secondary-btn:hover {
+      background: var(--panel-soft);
+    }
+
+    .danger-btn {
+      width: 100%;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid rgba(200, 61, 50, 0.14);
+    }
+
+    #status {
+      min-height: 20px;
+      padding: 0 20px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .editor-layout.preview-open {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-layout.preview-open .preview-panel {
+        max-height: 240px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .add-link {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-container {
+        padding: 12px;
+      }
+
+      .section-header {
+        min-height: 62px;
+        flex: 0 0 62px;
+        padding: 12px 14px;
+      }
+
+      .editor-layout {
+        padding: 12px;
+      }
+
+      .controls {
+        padding: 12px;
+      }
+
+      .primary-actions,
+      .add-link {
+        flex-wrap: wrap;
+      }
+
+      .key-input {
+        width: calc(50% - 4px);
+      }
+    }
   </style>
 </head>
+
 <body>
-  <div class="card">
-    <h1>Service Links editor</h1>
-    <div class="muted">Edit service-links.json (saved to DB and mirrored to public/service-links.json). Changes require admin login.</div>
+  <script>
+    const token =
+      localStorage.getItem("adminToken");
 
-    <div style="margin-top:12px;">
-      <textarea id="jsonArea" spellcheck="false"></textarea>
-    </div>
+    if (!token) {
+      alert(
+        "Please login."
+      );
 
-    <div class="controls">
-      <button id="saveBtn">Save</button>
-      <button id="reloadBtn" class="secondary">Reload</button>
-      <button id="togglePreview" class="secondary">Toggle Preview</button>
-      <div style="flex:1"></div>
-      <div class="inline">
-        <input id="newKey" class="key-input" placeholder="key (eg: telegram3)" />
-        <input id="newVal" class="key-input" placeholder="value (eg: https://t.me/your)" />
-        <button id="addBtn" class="secondary">Add</button>
-      </div>
-    </div>
+      window.location.href =
+        "/admin-panel/login.html";
+    }
+  </script>
 
-    <div id="previewWrap" style="margin-top:12px;display:none;">
-      <strong>Preview</strong>
-      <pre id="jsonPreview" class="json-preview"></pre>
-      <div style="margin-top:8px;">
-        <button id="deleteSelected" class="danger">Delete Selected Keys</button>
-      </div>
-    </div>
+  <div class="main-content">
+    <main class="dashboard-container">
+      <section class="admin-section">
+        <div class="section-header">
+          <h2>Service Links</h2>
+        </div>
 
-    <div id="status" style="margin-top:10px" class="muted"></div>
+        <div class="editor-layout" id="editorLayout">
+          <div class="editor-panel">
+            <div class="editor-heading">
+              <strong>service-links.json</strong>
+              <span class="muted">Database and public-file configuration</span>
+            </div>
+
+            <textarea
+              id="jsonArea"
+              spellcheck="false"
+              aria-label="Service links JSON"
+            ></textarea>
+          </div>
+
+          <div class="preview-panel">
+            <div class="preview-heading">
+              <strong>Preview</strong>
+            </div>
+
+            <div class="preview-scroll">
+              <pre id="jsonPreview"></pre>
+            </div>
+
+            <button
+              id="deleteSelected"
+              class="danger-btn"
+              type="button"
+            >
+              <i class="fa fa-trash"></i>
+              Delete Selected Keys
+            </button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="primary-actions">
+            <button
+              id="saveBtn"
+              class="action-btn"
+              type="button"
+            >
+              <i class="fa fa-save"></i>
+              Save
+            </button>
+
+            <button
+              id="reloadBtn"
+              class="secondary-btn"
+              type="button"
+            >
+              <i class="fa fa-arrows-rotate"></i>
+              Reload
+            </button>
+
+            <button
+              id="togglePreview"
+              class="secondary-btn"
+              type="button"
+            >
+              <i class="fa fa-eye"></i>
+              Toggle Preview
+            </button>
+          </div>
+
+          <div class="add-link">
+            <input
+              id="newKey"
+              class="key-input"
+              placeholder="Key"
+            />
+
+            <input
+              id="newVal"
+              class="key-input"
+              placeholder="Value"
+            />
+
+            <button
+              id="addBtn"
+              class="secondary-btn"
+              type="button"
+            >
+              <i class="fa fa-plus"></i>
+              Add
+            </button>
+          </div>
+        </div>
+
+        <div id="status"></div>
+      </section>
+    </main>
   </div>
 
   <script>
-    const token = localStorage.getItem('adminToken');
-    if (!token) { alert('Please login'); location.href = '/admin-panel/login.html'; }
+    const jsonArea =
+      document.getElementById(
+        "jsonArea"
+      );
 
-    const jsonArea = document.getElementById('jsonArea');
-    const jsonPreview = document.getElementById('jsonPreview');
-    const previewWrap = document.getElementById('previewWrap');
-    const statusEl = document.getElementById('status');
+    const jsonPreview =
+      document.getElementById(
+        "jsonPreview"
+      );
 
-    async function load() {
-      status('Loading...');
+    const editorLayout =
+      document.getElementById(
+        "editorLayout"
+      );
+
+    const statusElement =
+      document.getElementById(
+        "status"
+      );
+
+    function setStatus(
+      message
+    ) {
+      statusElement.textContent =
+        message;
+    }
+
+    async function loadServiceLinks() {
+      setStatus(
+        "Loading..."
+      );
+
       try {
-        const res = await fetch('/admin/service-links', { headers: { 'x-admin-token': token } });
-        if (!res.ok) {
-          const txt = await res.text().catch(()=>res.statusText);
-          status('Load failed: ' + txt);
+        const response =
+          await fetch(
+            "/admin/service-links",
+            {
+              headers: {
+                "x-admin-token":
+                  token
+              }
+            }
+          );
+
+        if (
+          !response.ok
+        ) {
+          const text =
+            await response
+              .text()
+              .catch(function () {
+                return response.statusText;
+              });
+
+          setStatus(
+            "Load failed: " +
+              text
+          );
+
           return;
         }
-        const j = await res.json();
-        const data = j.data || {};
-        jsonArea.value = JSON.stringify(data, null, 2);
-        jsonPreview.textContent = JSON.stringify(data, null, 2);
-        setLightModeIfNeeded();
-        status('Loaded from ' + (j.source || 'db/file'));
-      } catch (err) {
-        status('Failed to load: ' + err.message);
+
+        const result =
+          await response.json();
+
+        const data =
+          result.data ||
+          {};
+
+        const formatted =
+          JSON.stringify(
+            data,
+            null,
+            2
+          );
+
+        jsonArea.value =
+          formatted;
+
+        jsonPreview.textContent =
+          formatted;
+
+        setStatus(
+          "Loaded from " +
+            (
+              result.source ||
+              "database/file"
+            )
+        );
+      } catch (error) {
+        setStatus(
+          "Failed to load: " +
+            error.message
+        );
       }
     }
 
-    async function save() {
+    async function saveServiceLinks() {
       let parsed;
+
       try {
-        parsed = JSON.parse(jsonArea.value);
-      } catch (e) {
-        alert('Invalid JSON: ' + e.message);
+        parsed =
+          JSON.parse(
+            jsonArea.value
+          );
+      } catch (error) {
+        alert(
+          "Invalid JSON: " +
+            error.message
+        );
+
         return;
       }
-      status('Saving...');
+
+      setStatus(
+        "Saving..."
+      );
+
       try {
-        const res = await fetch('/admin/service-links', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
-          body: JSON.stringify(parsed)
-        });
-        const body = await res.json().catch(()=>({}));
-        if (!res.ok) {
-          status('Save failed: ' + (body.message || res.statusText));
+        const response =
+          await fetch(
+            "/admin/service-links",
+            {
+              method:
+                "POST",
+              headers: {
+                "Content-Type":
+                  "application/json",
+                "x-admin-token":
+                  token
+              },
+              body:
+                JSON.stringify(
+                  parsed
+                )
+            }
+          );
+
+        const body =
+          await response
+            .json()
+            .catch(function () {
+              return {};
+            });
+
+        if (
+          !response.ok
+        ) {
+          setStatus(
+            "Save failed: " +
+              (
+                body.message ||
+                response.statusText
+              )
+          );
+
           return;
         }
-        status('Saved successfully');
-        jsonPreview.textContent = JSON.stringify(parsed, null, 2);
-      } catch (err) {
-        status('Save failed: ' + err.message);
+
+        const formatted =
+          JSON.stringify(
+            parsed,
+            null,
+            2
+          );
+
+        jsonPreview.textContent =
+          formatted;
+
+        setStatus(
+          "Saved successfully"
+        );
+      } catch (error) {
+        setStatus(
+          "Save failed: " +
+            error.message
+        );
       }
     }
 
-    function status(m) { statusEl.textContent = m; }
+    document
+      .getElementById(
+        "saveBtn"
+      )
+      .addEventListener(
+        "click",
+        saveServiceLinks
+      );
 
-    // add new key/value into the JSON in the editor
-    document.getElementById('addBtn').addEventListener('click', () => {
-      const k = document.getElementById('newKey').value.trim();
-      const v = document.getElementById('newVal').value.trim();
-      if (!k) { alert('Key required'); return; }
-      let obj = {};
-      try { obj = JSON.parse(jsonArea.value || '{}'); } catch(e) { alert('Invalid JSON editor content'); return; }
-      obj[k] = v;
-      jsonArea.value = JSON.stringify(obj, null, 2);
-      jsonPreview.textContent = jsonArea.value;
-      document.getElementById('newKey').value=''; document.getElementById('newVal').value='';
-    });
+    document
+      .getElementById(
+        "reloadBtn"
+      )
+      .addEventListener(
+        "click",
+        loadServiceLinks
+      );
 
-    document.getElementById('saveBtn').addEventListener('click', save);
-    document.getElementById('reloadBtn').addEventListener('click', load);
-    document.getElementById('togglePreview').addEventListener('click', () => {
-      previewWrap.style.display = (previewWrap.style.display === 'none' ? 'block' : 'none');
-    });
+    document
+      .getElementById(
+        "togglePreview"
+      )
+      .addEventListener(
+        "click",
+        function () {
+          editorLayout.classList.toggle(
+            "preview-open"
+          );
+        }
+      );
 
-    // Delete selected keys: prompts user with keys to delete, then calls admin endpoint /admin/service-links/delete-keys
-    document.getElementById('deleteSelected').addEventListener('click', async () => {
-      let obj;
-      try { obj = JSON.parse(jsonArea.value || '{}'); } catch(e) { alert('Invalid JSON'); return; }
-      const keys = Object.keys(obj);
-      if (!keys.length) { alert('No keys to delete'); return; }
-      const toDelete = prompt('Enter comma-separated keys to delete (available: ' + keys.join(', ') + ')');
-      if (!toDelete) return;
-      const keysArr = toDelete.split(',').map(s=>s.trim()).filter(Boolean);
-      if (!keysArr.length) return;
-      if (!confirm('Delete keys: ' + keysArr.join(', ') + ' ?')) return;
+    document
+      .getElementById(
+        "addBtn"
+      )
+      .addEventListener(
+        "click",
+        function () {
+          const key =
+            document
+              .getElementById(
+                "newKey"
+              )
+              .value
+              .trim();
 
-      try {
-        const res = await fetch('/admin/service-links/delete-keys', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
-          body: JSON.stringify({ keys: keysArr })
-        });
-        const body = await res.json().catch(()=>({}));
-        if (!res.ok) { alert('Delete failed: ' + (body.message || res.statusText)); return; }
-        jsonArea.value = JSON.stringify(body.data || {}, null, 2);
-        jsonPreview.textContent = jsonArea.value;
-        status('Deleted keys and saved');
-      } catch (err) {
-        alert('Delete failed: ' + err.message);
+          const value =
+            document
+              .getElementById(
+                "newVal"
+              )
+              .value
+              .trim();
+
+          if (
+            !key
+          ) {
+            alert(
+              "Key required"
+            );
+
+            return;
+          }
+
+          let data;
+
+          try {
+            data =
+              JSON.parse(
+                jsonArea.value ||
+                "{}"
+              );
+          } catch (error) {
+            alert(
+              "Invalid JSON editor content"
+            );
+
+            return;
+          }
+
+          data[
+            key
+          ] =
+            value;
+
+          const formatted =
+            JSON.stringify(
+              data,
+              null,
+              2
+            );
+
+          jsonArea.value =
+            formatted;
+
+          jsonPreview.textContent =
+            formatted;
+
+          document
+            .getElementById(
+              "newKey"
+            )
+            .value =
+            "";
+
+          document
+            .getElementById(
+              "newVal"
+            )
+            .value =
+            "";
+        }
+      );
+
+    document
+      .getElementById(
+        "deleteSelected"
+      )
+      .addEventListener(
+        "click",
+        async function () {
+          let data;
+
+          try {
+            data =
+              JSON.parse(
+                jsonArea.value ||
+                "{}"
+              );
+          } catch (error) {
+            alert(
+              "Invalid JSON"
+            );
+
+            return;
+          }
+
+          const keys =
+            Object.keys(
+              data
+            );
+
+          if (
+            !keys.length
+          ) {
+            alert(
+              "No keys to delete"
+            );
+
+            return;
+          }
+
+          const response =
+            prompt(
+              "Enter comma-separated keys to delete:\n" +
+                keys.join(
+                  ", "
+                )
+            );
+
+          if (
+            !response
+          ) {
+            return;
+          }
+
+          const keysToDelete =
+            response
+              .split(",")
+              .map(function (
+                key
+              ) {
+                return key.trim();
+              })
+              .filter(
+                Boolean
+              );
+
+          if (
+            !keysToDelete.length
+          ) {
+            return;
+          }
+
+          if (
+            !confirm(
+              "Delete keys: " +
+                keysToDelete.join(
+                  ", "
+                ) +
+                "?"
+            )
+          ) {
+            return;
+          }
+
+          try {
+            const deleteResponse =
+              await fetch(
+                "/admin/service-links/delete-keys",
+                {
+                  method:
+                    "POST",
+                  headers: {
+                    "Content-Type":
+                      "application/json",
+                    "x-admin-token":
+                      token
+                  },
+                  body:
+                    JSON.stringify({
+                      keys:
+                        keysToDelete
+                    })
+                }
+              );
+
+            const body =
+              await deleteResponse
+                .json()
+                .catch(function () {
+                  return {};
+                });
+
+            if (
+              !deleteResponse.ok
+            ) {
+              alert(
+                "Delete failed: " +
+                  (
+                    body.message ||
+                    deleteResponse.statusText
+                  )
+              );
+
+              return;
+            }
+
+            const formatted =
+              JSON.stringify(
+                body.data ||
+                {},
+                null,
+                2
+              );
+
+            jsonArea.value =
+              formatted;
+
+            jsonPreview.textContent =
+              formatted;
+
+            setStatus(
+              "Deleted keys and saved"
+            );
+          } catch (error) {
+            alert(
+              "Delete failed: " +
+                error.message
+            );
+          }
+        }
+      );
+
+    jsonArea.addEventListener(
+      "input",
+      function () {
+        try {
+          jsonPreview.textContent =
+            JSON.stringify(
+              JSON.parse(
+                jsonArea.value
+              ),
+              null,
+              2
+            );
+        } catch (error) {}
       }
-    });
+    );
 
-    function setLightModeIfNeeded() {
-      const theme = localStorage.getItem('adminTheme') || 'dark';
-      if (theme === 'light') {
-        jsonArea.classList.add('light');
-        document.body.classList.add('light');
-      } else {
-        jsonArea.classList.remove('light');
-        document.body.classList.remove('light');
-      }
+    function applyTheme() {
+      const saved =
+        localStorage.getItem(
+          "adminDarkMode"
+        );
+
+      const dark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : window.matchMedia &&
+              window.matchMedia(
+                "(prefers-color-scheme: dark)"
+              ).matches;
+
+      document.documentElement.classList.toggle(
+        "dark",
+        dark
+      );
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
     }
 
-    load();
+    window.addEventListener(
+      "message",
+      function (
+        event
+      ) {
+        if (
+          event.data &&
+          event.data.type ===
+            "setDarkMode"
+        ) {
+          localStorage.setItem(
+            "adminDarkMode",
+            event.data.enable
+              ? "true"
+              : "false"
+          );
+
+          applyTheme();
+        }
+      }
+    );
+
+    window.addEventListener(
+      "storage",
+      function (
+        event
+      ) {
+        if (
+          event.key ===
+          "adminDarkMode"
+        ) {
+          applyTheme();
+        }
+      }
+    );
+
+    applyTheme();
+    loadServiceLinks();
   </script>
 </body>
 </html>
