@@ -2,18 +2,501 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Admin - Withdrawals Management</title>
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <title>Withdrawals Management · Digital-Blitz</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --page-bg: #f3f6f8;
+      --panel-bg: #ffffff;
+      --panel-soft: #f8fafb;
+      --text: #17232e;
+      --muted: #697786;
+      --line: #dde5ea;
+      --primary: #13785c;
+      --primary-hover: #0f624a;
+      --primary-soft: #e8f3ef;
+      --danger: #c83d32;
+      --danger-soft: #fcedeb;
+      --success: #13785c;
+      --shadow: 0 12px 36px rgba(24, 42, 54, 0.08);
+    }
+
+    html.dark,
+    body.dark {
+      --page-bg: #0f1720;
+      --panel-bg: #18232d;
+      --panel-soft: #111c26;
+      --text: #edf3f6;
+      --muted: #9daaba;
+      --line: #293947;
+      --primary: #55d0a6;
+      --primary-hover: #70ddb8;
+      --primary-soft: rgba(85, 208, 166, 0.12);
+      --danger: #ff9187;
+      --danger-soft: rgba(255, 145, 135, 0.12);
+      --success: #78ddb7;
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--page-bg);
+      font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid rgba(19, 120, 92, 0.16);
+      outline-offset: 2px;
+    }
+
+    .main-content {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .dashboard-container {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .admin-section {
+      display: flex;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      min-height: 72px;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-header h2 {
+      min-width: 210px;
+      margin: 0 auto 0 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    #searchInput {
+      width: 280px;
+      height: 40px;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    #searchInput:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .export-btn,
+    .bulk-btn,
+    .add-btn,
+    .cancel-btn {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 650;
+      transition: 180ms ease;
+    }
+
+    .export-btn,
+    .add-btn {
+      color: #ffffff;
+      background: var(--primary);
+      border: 0;
+    }
+
+    .export-btn:hover,
+    .add-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .cancel-btn {
+      color: var(--text);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+    }
+
+    .table-responsive {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 0 16px 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th,
+    td {
+      height: 52px;
+      padding: 8px 10px;
+      color: var(--text);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 44px;
+      color: var(--muted);
+      background: var(--panel-bg);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background 140ms ease;
+    }
+
+    tbody tr:hover {
+      background: var(--panel-soft);
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .amount {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .status-badge,
+    .status-active,
+    .status-danger,
+    .status-suspended,
+    .status-pending {
+      display: inline-flex;
+      min-width: 82px;
+      min-height: 26px;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-active {
+      color: var(--success);
+      background: var(--primary-soft);
+    }
+
+    .status-danger,
+    .status-pending {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .status-suspended {
+      color: var(--muted);
+      background: var(--panel-soft);
+    }
+
+    .action-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      display: inline-grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+    }
+
+    .icon-btn:hover {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .icon-btn.approve:hover {
+      color: var(--success);
+    }
+
+    .icon-btn.reject:hover,
+    .icon-btn.delete:hover {
+      color: var(--danger);
+    }
+
+    .bulk-actions {
+      display: none;
+      flex: 0 0 auto;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--panel-soft);
+      border-top: 1px solid var(--line);
+    }
+
+    .bulk-btn {
+      color: #ffffff;
+      background: #34495a;
+      border: 0;
+    }
+
+    .bulk-btn:hover {
+      background: #263a49;
+    }
+
+    .bulk-actions .bulk-btn:last-child {
+      background: var(--danger);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 15, 24, 0.58);
+      backdrop-filter: blur(7px);
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      position: relative;
+      width: 420px;
+      max-width: 100%;
+      padding: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-content h2 {
+      margin: 0 46px 16px 0;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    .close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: var(--muted);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #withdrawalForm {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field-group label {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    #withdrawalForm input,
+    #withdrawalForm select {
+      width: 100%;
+      height: 42px;
+      padding: 0 11px;
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    #withdrawalForm input:focus,
+    #withdrawalForm select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    #withdrawalForm input[readonly] {
+      color: var(--muted);
+      background: var(--panel-soft);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 30000;
+      left: 50%;
+      bottom: 28px;
+      visibility: hidden;
+      min-width: 180px;
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
+      opacity: 0;
+      color: #ffffff;
+      background: #17232e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      font-size: 13px;
+      text-align: center;
+      transform: translate(-50%, 8px);
+      transition: 180ms ease;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 980px) {
+      .section-header {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 12px;
+      }
+
+      .section-header h2 {
+        width: 100%;
+        margin: 0;
+      }
+
+      #searchInput {
+        flex: 1 1 220px;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-container {
+        padding: 12px;
+      }
+
+      .section-header button {
+        flex: 1 1 140px;
+      }
+
+      .table-responsive {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .modal {
+        padding: 12px;
+      }
+
+      .bulk-actions {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <script>
-    // Redirect to login if token missing
-    const token = localStorage.getItem("adminToken");
+    const token =
+      localStorage.getItem("adminToken");
+
     if (!token) {
-      alert("Access denied. Please login.");
-      window.location.href = "/admin-panel/login.html";
+      alert(
+        "Access denied. Please login."
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
   </script>
 
@@ -22,14 +505,35 @@
       <section class="admin-section">
         <div class="section-header">
           <h2>Withdrawals Management</h2>
-          <input type="text" id="searchInput" placeholder="Search by username, status, or method..." oninput="searchWithdrawals()" />
-          <button class="export-btn" onclick="exportWithdrawalsCSV()"><i class="fa fa-download"></i> Export CSV</button>
+
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by username, status, or method..."
+            oninput="searchWithdrawals()"
+          />
+
+          <button
+            class="export-btn"
+            type="button"
+            onclick="exportWithdrawalsCSV()"
+          >
+            <i class="fa fa-download"></i>
+            Export CSV
+          </button>
         </div>
+
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th><input type="checkbox" id="selectAllWithdrawals" onclick="toggleSelectAllWithdrawals(this)"></th>
+                <th>
+                  <input
+                    type="checkbox"
+                    id="selectAllWithdrawals"
+                    onclick="toggleSelectAllWithdrawals(this)"
+                  />
+                </th>
                 <th>Withdrawal ID</th>
                 <th>User</th>
                 <th>Amount</th>
@@ -39,359 +543,1401 @@
                 <th>Actions</th>
               </tr>
             </thead>
-            <tbody id="withdrawalsTable">
-              <!-- Withdrawal rows injected dynamically -->
-            </tbody>
+
+            <tbody id="withdrawalsTable"></tbody>
           </table>
         </div>
-        <div class="bulk-actions" id="bulkActions" style="display:none;">
-          <button class="bulk-btn" onclick="bulkApproveWithdrawals()"><i class="fa fa-check"></i> Approve Selected</button>
-          <button class="bulk-btn" onclick="bulkRejectWithdrawals()"><i class="fa fa-times"></i> Reject Selected</button>
-          <button class="bulk-btn" onclick="bulkDeleteWithdrawals()"><i class="fa fa-trash"></i> Delete Selected</button>
+
+        <div class="bulk-actions" id="bulkActions">
+          <button
+            class="bulk-btn"
+            type="button"
+            onclick="bulkApproveWithdrawals()"
+          >
+            <i class="fa fa-check"></i>
+            Approve Selected
+          </button>
+
+          <button
+            class="bulk-btn"
+            type="button"
+            onclick="bulkRejectWithdrawals()"
+          >
+            <i class="fa fa-times"></i>
+            Reject Selected
+          </button>
+
+          <button
+            class="bulk-btn"
+            type="button"
+            onclick="bulkDeleteWithdrawals()"
+          >
+            <i class="fa fa-trash"></i>
+            Delete Selected
+          </button>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toast" class="toast"></div>
 
-  <!-- Approve/Reject Modal -->
-  <div class="modal" id="withdrawalModal">
+  <div class="modal" id="withdrawalModal" aria-hidden="true">
     <div class="modal-content">
-      <span class="close" onclick="closeWithdrawalModal()">&times;</span>
-      <h2 id="withdrawalModalTitle">Update Withdrawal</h2>
+      <span
+        class="close"
+        onclick="closeWithdrawalModal()"
+      >
+        &times;
+      </span>
+
+      <h2 id="withdrawalModalTitle">
+        Update Withdrawal
+      </h2>
+
       <form id="withdrawalForm">
-        <input type="text" id="modalUser" placeholder="User" readonly />
-        <input type="number" id="modalAmount" placeholder="Amount" readonly />
-        <input type="text" id="modalMethod" placeholder="Method" readonly />
-        <select id="modalStatus" required>
-          <option value="Pending">Pending</option>
-          <option value="Approved">Approved</option>
-          <option value="Rejected">Rejected</option>
-        </select>
-        <input type="text" id="modalRequestedAt" placeholder="Requested At" readonly />
-        <button type="submit" class="add-btn">Save</button>
+        <div class="field-group">
+          <label for="modalUser">User</label>
+          <input
+            type="text"
+            id="modalUser"
+            placeholder="User"
+            readonly
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="modalAmount">Amount</label>
+          <input
+            type="number"
+            id="modalAmount"
+            placeholder="Amount"
+            readonly
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="modalMethod">Method</label>
+          <input
+            type="text"
+            id="modalMethod"
+            placeholder="Method"
+            readonly
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="modalStatus">Status</label>
+          <select id="modalStatus" required>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="modalRequestedAt">Requested At</label>
+          <input
+            type="text"
+            id="modalRequestedAt"
+            placeholder="Requested At"
+            readonly
+          />
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            onclick="closeWithdrawalModal()"
+          >
+            Cancel
+          </button>
+
+          <button type="submit" class="add-btn">
+            Save
+          </button>
+        </div>
       </form>
     </div>
   </div>
 
   <script>
-    // --- WITHDRAWALS MANAGEMENT WITH RESTFUL API ---
-    let selectedWithdrawals = new Set();
-    let editingWithdrawalIndex = null;
-    let allWithdrawals = [];
+    let selectedWithdrawals =
+      new Set();
 
-    // Fetch all withdrawals from API
+    let editingWithdrawalIndex =
+      null;
+
+    let allWithdrawals =
+      [];
+
     async function fetchWithdrawals() {
       try {
-        const res = await fetch('/admin/withdrawals', {
-          headers: { 'x-admin-token': localStorage.getItem('adminToken') }
-        });
-        if (!res.ok) throw new Error('Unauthorized');
-        // Expect server to return an array of withdrawals
-        allWithdrawals = await res.json();
-        renderWithdrawals(allWithdrawals);
-      } catch (err) {
-        alert("Session expired or unauthorized. Please login again.");
+        const response =
+          await fetch(
+            "/admin/withdrawals",
+            {
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            "Unauthorized"
+          );
+        }
+
+        allWithdrawals =
+          await response.json();
+
+        renderWithdrawals(
+          allWithdrawals
+        );
+      } catch (error) {
+        alert(
+          "Session expired or unauthorized. Please login again."
+        );
+
         logout();
       }
     }
 
-    // Render withdrawals in table
-    function renderWithdrawals(withdrawals) {
-      const table = document.getElementById("withdrawalsTable");
-      table.innerHTML = "";
-      withdrawals.forEach((wdl, idx) => {
-        const checked = selectedWithdrawals.has(idx) ? "checked" : "";
-        let statusBadgeClass = "";
-        let statusText = wdl.status || "Pending";
+    function escapeHtml(
+      value = ""
+    ) {
+      return String(
+        value
+      ).replace(
+        /[&<>"']/g,
+        function (
+          character
+        ) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+          }[
+            character
+          ];
+        }
+      );
+    }
 
-        // Normalize id retrieval: prefer _id (Mongo), then id, then transactionId
-        const wid = wdl._id || wdl.id || wdl.transactionId || "";
+    function withdrawalId(
+      withdrawal
+    ) {
+      return (
+        withdrawal &&
+        (
+          withdrawal._id ||
+          withdrawal.id ||
+          withdrawal.transactionId ||
+          ""
+        )
+      );
+    }
 
-        // Show "Pending" (reviewing) in red, "Completed"/"Approved" in green, "Rejected" in gray
-        if (statusText.toLowerCase() === "pending" || statusText.toLowerCase() === "reviewing") {
-          statusBadgeClass = "status-danger";
-        } else if (statusText.toLowerCase() === "completed" || statusText.toLowerCase() === "approved" || statusText.toLowerCase() === "success") {
-          statusBadgeClass = "status-active";
-          statusText = "Completed";
-        } else if (statusText.toLowerCase() === "rejected" || statusText.toLowerCase() === "failed") {
-          statusBadgeClass = "status-suspended";
-        } else {
-          statusBadgeClass = "status-pending";
+    function renderWithdrawals(
+      withdrawals
+    ) {
+      const table =
+        document.getElementById(
+          "withdrawalsTable"
+        );
+
+      table.innerHTML =
+        "";
+
+      withdrawals.forEach(
+        function (
+          withdrawal,
+          index
+        ) {
+          const checked =
+            selectedWithdrawals.has(
+              index
+            )
+              ? "checked"
+              : "";
+
+          const withdrawalIdValue =
+            withdrawalId(
+              withdrawal
+            );
+
+          let status =
+            withdrawal.status ||
+            "Pending";
+
+          let statusClass =
+            "status-pending";
+
+          const normalizedStatus =
+            status
+              .toLower
+              .case();
+
+          if (
+            normalizedStatus ===
+              "pending" ||
+            normalizedStatus ===
+              "reviewing"
+          ) {
+            statusClass =
+              "status-danger";
+          } else if (
+            normalizedStatus ===
+              "completed" ||
+            normalizedStatus ===
+              "approved" ||
+            normalizedStatus ===
+              "success"
+          ) {
+            statusClass =
+              "status-active";
+
+            status =
+              "Completed";
+          } else if (
+            normalizedStatus ===
+              "rejected" ||
+            normalizedStatus ===
+              "failed"
+          ) {
+            statusClass =
+              "status-suspended";
+          }
+
+          table.innerHTML +=
+            `
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    onclick="selectWithdrawal(${index}, this)"
+                    ${checked}
+                  />
+                </td>
+
+                <td>
+                  ${escapeHtml(
+                    String(
+                      withdrawalIdValue
+                    )
+                  )}
+                </td>
+
+                <td>
+                  ${escapeHtml(
+                    withdrawal.username ||
+                    withdrawal.user ||
+                    ""
+                  )}
+                </td>
+
+                <td>
+                  <span class="amount">
+                    $
+                    ${
+                      withdrawal.amount !==
+                      undefined
+                        ? Number(
+                            withdrawal.amount
+                          ).toFixed(
+                            2
+                          )
+                        : "0.00"
+                    }
+                  </span>
+                </td>
+
+                <td>
+                  ${escapeHtml(
+                    withdrawal.method ||
+                    ""
+                  )}
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge ${statusClass}"
+                  >
+                    ${escapeHtml(
+                      status
+                    )}
+                  </span>
+                </td>
+
+                <td>
+                  ${
+                    withdrawal.createdAt
+                      ? escapeHtml(
+                          new Date(
+                            withdrawal.createdAt
+                          ).toLocaleString()
+                        )
+                      : withdrawal.requestedAt
+                        ? escapeHtml(
+                            new Date(
+                              withdrawal.requestedAt
+                            ).toLocaleString()
+                          )
+                        : ""
+                  }
+                </td>
+
+                <td class="action-icons">
+                  <button
+                    class="icon-btn approve"
+                    title="Approve"
+                    type="button"
+                    onclick="approveWithdrawal(${index})"
+                  >
+                    <i class="fa fa-check"></i>
+                  </button>
+
+                  <button
+                    class="icon-btn reject"
+                    title="Reject"
+                    type="button"
+                    onclick="rejectWithdrawal(${index})"
+                  >
+                    <i class="fa fa-times"></i>
+                  </button>
+
+                  <button
+                    class="icon-btn"
+                    title="Edit"
+                    type="button"
+                    onclick="editWithdrawal(${index})"
+                  >
+                    <i class="fa fa-edit"></i>
+                  </button>
+
+                  <button
+                    class="icon-btn delete"
+                    title="Delete"
+                    type="button"
+                    onclick="deleteWithdrawal(${index})"
+                  >
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+        }
+      );
+
+      const bulkActions =
+        document.getElementById(
+          "bulkActions"
+        );
+
+      bulkActions.style.display =
+        selectedWithdrawals.size > 0
+          ? "flex"
+          : "none";
+
+      const allSelected =
+        allWithdrawals.length > 0 &&
+        allWithdrawals.every(
+          function (
+            withdrawal,
+            index
+          ) {
+            return selectedWithdrawals.has(
+              index
+            );
+          }
+        );
+
+      document
+        .getElementById(
+          "selectAllWithdrawals"
+        )
+        .checked =
+        allSelected;
+    }
+
+    async function approveWithdrawal(
+      index
+    ) {
+      const withdrawal =
+        allWithdrawals[
+          index
+        ];
+
+      const id =
+        withdrawalId(
+          withdrawal
+        );
+
+      if (
+        !id
+      ) {
+        showToast(
+          "Cannot approve: withdrawal ID missing."
+        );
+
+        return;
+      }
+
+      try {
+        const response =
+          await fetch(
+            "/admin/withdrawals/" +
+              encodeURIComponent(
+                id
+              ) +
+              "/approve",
+            {
+              method:
+                "PATCH",
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        const data =
+          await response
+            .json()
+            .catch(function () {
+              return {};
+            });
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            data.message ||
+            response.statusText
+          );
         }
 
-        table.innerHTML += `
-          <tr>
-            <td><input type="checkbox" onclick="selectWithdrawal(${idx}, this)" ${checked}></td>
-            <td>${wid}</td>
-            <td>${wdl.username || wdl.user || ""}</td>
-            <td>$${wdl.amount !== undefined ? Number(wdl.amount).toFixed(2) : "0.00"}</td>
-            <td>${wdl.method || ""}</td>
-            <td>
-              <span class="status-badge ${statusBadgeClass}">
-                ${statusText}
-              </span>
-            </td>
-            <td>${wdl.createdAt ? new Date(wdl.createdAt).toLocaleString() : (wdl.requestedAt ? new Date(wdl.requestedAt).toLocaleString() : "")}</td>
-            <td class="action-icons">
-              <button class="icon-btn" title="Approve" onclick="approveWithdrawal(${idx})"><i class="fa fa-check"></i></button>
-              <button class="icon-btn" title="Reject" onclick="rejectWithdrawal(${idx})"><i class="fa fa-times"></i></button>
-              <button class="icon-btn" title="Edit" onclick="editWithdrawal(${idx})"><i class="fa fa-edit"></i></button>
-              <button class="icon-btn" title="Delete" onclick="deleteWithdrawal(${idx})"><i class="fa fa-trash"></i></button>
-            </td>
-          </tr>
-        `;
-      });
-      document.getElementById("bulkActions").style.display = selectedWithdrawals.size > 0 ? "block" : "none";
+        showToast(
+          "Withdrawal approved."
+        );
+
+        fetchWithdrawals();
+      } catch (error) {
+        showToast(
+          "Approve failed: " +
+            error.message
+        );
+      }
     }
 
-    // Helper to get id from a withdrawal object
-    function withdrawalId(wdl) {
-      return wdl && (wdl._id || wdl.id || wdl.transactionId || "");
-    }
+    async function rejectWithdrawal(
+      index
+    ) {
+      const withdrawal =
+        allWithdrawals[
+          index
+        ];
 
-    // Approve pending withdrawal
-    async function approveWithdrawal(idx) {
-      const wdl = allWithdrawals[idx];
-      const id = withdrawalId(wdl);
-      if (!id) {
-        showToast("Cannot approve: withdrawal id missing.");
+      const id =
+        withdrawalId(
+          withdrawal
+        );
+
+      if (
+        !id
+      ) {
+        showToast(
+          "Cannot reject: withdrawal ID missing."
+        );
+
         return;
       }
-      const res = await fetch(`/admin/withdrawals/${encodeURIComponent(id)}/approve`, {
-        method: 'PATCH',
-        headers: { "x-admin-token": localStorage.getItem('adminToken') }
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(()=>({message:'Error'}));
-        showToast("Approve failed: " + (err && err.message ? err.message : res.statusText));
+
+      try {
+        const response =
+          await fetch(
+            "/admin/withdrawals/" +
+              encodeURIComponent(
+                id
+              ) +
+              "/reject",
+            {
+              method:
+                "PATCH",
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        const data =
+          await response
+            .json()
+            .catch(function () {
+              return {};
+            });
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            data.message ||
+            response.statusText
+          );
+        }
+
+        showToast(
+          "Withdrawal rejected."
+        );
+
+        fetchWithdrawals();
+      } catch (error) {
+        showToast(
+          "Reject failed: " +
+            error.message
+        );
+      }
+    }
+
+    function selectWithdrawal(
+      index,
+      checkbox
+    ) {
+      if (
+        checkbox.checked
+      ) {
+        selectedWithdrawals.add(
+          index
+        );
       } else {
-        showToast("Withdrawal approved.");
+        selectedWithdrawals.delete(
+          index
+        );
       }
-      fetchWithdrawals();
+
+      document
+        .getElementById(
+          "bulkActions"
+        )
+        .style.display =
+        selectedWithdrawals.size > 0
+          ? "flex"
+          : "none";
     }
 
-    // Reject pending withdrawal
-    async function rejectWithdrawal(idx) {
-      const wdl = allWithdrawals[idx];
-      const id = withdrawalId(wdl);
-      if (!id) {
-        showToast("Cannot reject: withdrawal id missing.");
-        return;
-      }
-      const res = await fetch(`/admin/withdrawals/${encodeURIComponent(id)}/reject`, {
-        method: 'PATCH',
-        headers: { "x-admin-token": localStorage.getItem('adminToken') }
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(()=>({message:'Error'}));
-        showToast("Reject failed: " + (err && err.message ? err.message : res.statusText));
-      } else {
-        showToast("Withdrawal rejected.");
-      }
-      fetchWithdrawals();
-    }
+    function toggleSelectAllWithdrawals(
+      master
+    ) {
+      selectedWithdrawals =
+        new Set();
 
-    // Select/deselect withdrawal for bulk actions
-    function selectWithdrawal(idx, checkbox) {
-      if (checkbox.checked) selectedWithdrawals.add(idx);
-      else selectedWithdrawals.delete(idx);
-      document.getElementById("bulkActions").style.display = selectedWithdrawals.size > 0 ? "block" : "none";
-    }
-    function toggleSelectAllWithdrawals(master) {
-      selectedWithdrawals = new Set();
-      if (master.checked) {
-        allWithdrawals.forEach((_, idx) => selectedWithdrawals.add(idx));
+      if (
+        master.checked
+      ) {
+        allWithdrawals.forEach(
+          function (
+            withdrawal,
+            index
+          ) {
+            selectedWithdrawals.add(
+              index
+            );
+          }
+        );
       }
-      renderWithdrawals(allWithdrawals);
-      document.getElementById("selectAllWithdrawals").checked = master.checked;
-    }
 
-    // Search
-    function searchWithdrawals() {
-      const query = document.getElementById("searchInput").value.toLowerCase();
-      const filtered = allWithdrawals.filter(wdl =>
-        ((wdl.username || wdl.user || "").toLowerCase().includes(query)) ||
-        (wdl.status && wdl.status.toLowerCase().includes(query)) ||
-        (wdl.method && wdl.method.toLowerCase().includes(query))
+      renderWithdrawals(
+        allWithdrawals
       );
-      renderWithdrawals(filtered);
     }
 
-    // Edit (Approve/Reject) Withdrawal
-    function editWithdrawal(idx) {
-      editingWithdrawalIndex = idx;
-      const wdl = allWithdrawals[idx];
-      document.getElementById("withdrawalModalTitle").textContent = "Update Withdrawal";
-      document.getElementById("modalUser").value = wdl.username || wdl.user || "";
-      document.getElementById("modalAmount").value = wdl.amount;
-      document.getElementById("modalMethod").value = wdl.method || "";
-      document.getElementById("modalStatus").value = wdl.status || "Pending";
-      document.getElementById("modalRequestedAt").value = wdl.createdAt ? new Date(wdl.createdAt).toLocaleString() : (wdl.requestedAt ? new Date(wdl.requestedAt).toLocaleString() : "");
-      document.getElementById("withdrawalModal").style.display = "block";
+    function searchWithdrawals() {
+      const query =
+        document
+          .getElementById(
+            "searchInput"
+          )
+          .value
+          .trim()
+          .toLower
+          ();
+
+      const filtered =
+        allWithdrawals.filter(
+          function (
+            withdrawal
+          ) {
+            return (
+              (
+                withdrawal.username ||
+                withdrawal.user ||
+                ""
+              )
+                .toLowerCase()
+                .includes(
+                  query
+                ) ||
+              (
+                withdrawal.status ||
+                ""
+              )
+                .toLowerCase()
+                .includes(
+                  query
+                ) ||
+              (
+                withdrawal.method ||
+                ""
+              )
+                .toLowerCase()
+                .includes(
+                  query
+                )
+            );
+          }
+        );
+
+      renderWithdrawals(
+        filtered
+      );
+    }
+
+    function openModal(
+      id
+    ) {
+      const modal =
+        document.getElementById(
+          id
+        );
+
+      if (
+        !modal
+      ) {
+        return;
+      }
+
+      modal.classList.add(
+        "show"
+      );
+
+      modal.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+    }
+
+    function closeModal(
+      id
+    ) {
+      const modal =
+        document.getElementById(
+          id
+        );
+
+      if (
+        !modal
+      ) {
+        return;
+      }
+
+      modal.classList.remove(
+        "show"
+      );
+
+      modal.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+    }
+
+    function editWithdrawal(
+      index
+    ) {
+      editingWithdrawalIndex =
+        index;
+
+      const withdrawal =
+        allWithdrawals[
+          index
+        ];
+
+      document
+        .getElementById(
+          "withdrawalModalTitle"
+        )
+        .textContent =
+        "Update Withdrawal";
+
+      document
+        .getElementById(
+          "modalUser"
+        )
+        .value =
+        withdrawal.username ||
+        withdrawal.user ||
+        "";
+
+      document
+        .getElementById(
+          "modalAmount"
+        )
+        .value =
+        withdrawal.amount ||
+        0;
+
+      document
+        .getElementById(
+          "modalMethod"
+        )
+        .value =
+        withdrawal.method ||
+        "";
+
+      document
+        .getElementById(
+          "modalStatus"
+        )
+        .value =
+        withdrawal.status ||
+        "Pending";
+
+      document
+        .getElementById(
+          "modalRequestedAt"
+        )
+        .value =
+        withdrawal.createdAt
+          ? new Date(
+              withdrawal.createdAt
+            ).toLocaleString()
+          : withdrawal.requestedAt
+            ? new Date(
+                withdrawal.requestedAt
+              ).toLocaleString()
+            : "";
+
+      openModal(
+        "withdrawalModal"
+      );
     }
 
     function closeWithdrawalModal() {
-      document.getElementById("withdrawalModal").style.display = "none";
+      closeModal(
+        "withdrawalModal"
+      );
     }
 
-    document.getElementById("withdrawalForm").onsubmit = async function(e) {
-      e.preventDefault();
-      const status = document.getElementById("modalStatus").value;
-      if (editingWithdrawalIndex !== null) {
-        const wdl = allWithdrawals[editingWithdrawalIndex];
-        const id = withdrawalId(wdl);
-        if (!id) {
-          showToast("Cannot update: withdrawal id missing.");
-          return;
-        }
-        const res = await fetch(`/admin/withdrawals/${encodeURIComponent(id)}`, {
-          method: 'PUT',
-          headers: {
-            "Content-Type": "application/json",
-            "x-admin-token": localStorage.getItem('adminToken')
-          },
-          body: JSON.stringify({ status })
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(()=>({message:'Error'}));
-          showToast("Update failed: " + (err && err.message ? err.message : res.statusText));
-        } else {
-          showToast("Withdrawal updated!");
-          closeWithdrawalModal();
-        }
-        fetchWithdrawals();
-      }
-    };
+    document
+      .getElementById(
+        "withdrawalForm"
+      )
+      .addEventListener(
+        "submit",
+        async function (
+          event
+        ) {
+          event.preventDefault();
 
-    // Delete withdrawal
-    async function deleteWithdrawal(idx) {
-      const wdl = allWithdrawals[idx];
-      const id = withdrawalId(wdl);
-      if (!id) {
-        showToast("Cannot delete: withdrawal id missing.");
+          if (
+            editingWithdrawalIndex ===
+            null
+          ) {
+            return;
+          }
+
+          const status =
+            document
+              .getElementById(
+                "modalStatus"
+              )
+              .value;
+
+          const withdrawal =
+            allWithdrawals[
+              editingWithdrawalIndex
+            ];
+
+          const id =
+            withdrawalId(
+              withdrawal
+            );
+
+          if (
+            !id
+          ) {
+            showToast(
+              "Cannot update: withdrawal ID missing."
+            );
+
+            return;
+          }
+
+          try {
+            const response =
+              await fetch(
+                "/admin/withdrawals/" +
+                  encodeURIComponent(
+                    id
+                  ),
+                {
+                  method:
+                    "PUT",
+                  headers: {
+                    "Content-Type":
+                      "application/json",
+                    "x-admin-token":
+                      localStorage.getItem(
+                        "adminToken"
+                      )
+                  },
+                  body:
+                    JSON.stringify({
+                      status
+                    })
+                }
+              );
+
+            const data =
+              await response
+                .json()
+                .catch(function () {
+                  return {};
+                });
+
+            if (
+              !response.ok
+            ) {
+              throw new Error(
+                data.message ||
+                response.statusText
+              );
+            }
+
+            showToast(
+              "Withdrawal updated."
+            );
+
+            closeWithdrawalModal();
+            fetchWithdrawals();
+          } catch (error) {
+            showToast(
+              "Update failed: " +
+                error.message
+            );
+          }
+        }
+      );
+
+    async function deleteWithdrawal(
+      index
+    ) {
+      const withdrawal =
+        allWithdrawals[
+          index
+        ];
+
+      const id =
+        withdrawalId(
+          withdrawal
+        );
+
+      if (
+        !id
+      ) {
+        showToast(
+          "Cannot delete: withdrawal ID missing."
+        );
+
         return;
       }
-      if (confirm("Are you sure you want to delete this withdrawal request?")) {
-        const res = await fetch(`/admin/withdrawals/${encodeURIComponent(id)}`, {
-          method: 'DELETE',
-          headers: { "x-admin-token": localStorage.getItem('adminToken') }
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(()=>({message:'Error'}));
-          showToast("Delete failed: " + (err && err.message ? err.message : res.statusText));
-        } else {
-          showToast("Withdrawal deleted.");
+
+      if (
+        !confirm(
+          "Are you sure you want to delete this withdrawal?"
+        )
+      ) {
+        return;
+      }
+
+      try {
+        const response =
+          await fetch(
+            "/admin/withdrawals/" +
+              encodeURIComponent(
+                id
+              ),
+            {
+              method:
+                "DELETE",
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        const data =
+          await response
+            .json()
+            .catch(function () {
+              return {};
+            });
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            data.message ||
+            response.statusText
+          );
         }
+
+        showToast(
+          "Withdrawal deleted."
+        );
+
         fetchWithdrawals();
+      } catch (error) {
+        showToast(
+          "Delete failed: " +
+            error.message
+        );
       }
     }
 
-    // Bulk actions
     async function bulkApproveWithdrawals() {
-      for (let idx of Array.from(selectedWithdrawals)) {
-        const wdl = allWithdrawals[idx];
-        const id = withdrawalId(wdl);
-        if (!id) continue;
-        await fetch(`/admin/withdrawals/${encodeURIComponent(id)}/approve`, {
-          method: 'PATCH',
-          headers: { "x-admin-token": localStorage.getItem('adminToken') }
-        });
-      }
-      showToast("Selected withdrawals approved.");
-      fetchWithdrawals();
-      selectedWithdrawals.clear();
-    }
-    async function bulkRejectWithdrawals() {
-      for (let idx of Array.from(selectedWithdrawals)) {
-        const wdl = allWithdrawals[idx];
-        const id = withdrawalId(wdl);
-        if (!id) continue;
-        await fetch(`/admin/withdrawals/${encodeURIComponent(id)}/reject`, {
-          method: 'PATCH',
-          headers: { "x-admin-token": localStorage.getItem('adminToken') }
-        });
-      }
-      showToast("Selected withdrawals rejected.");
-      fetchWithdrawals();
-      selectedWithdrawals.clear();
-    }
-    async function bulkDeleteWithdrawals() {
-      if (confirm("Are you sure you want to delete selected withdrawals?")) {
-        for (let idx of Array.from(selectedWithdrawals)) {
-          const wdl = allWithdrawals[idx];
-          const id = withdrawalId(wdl);
-          if (!id) continue;
-          await fetch(`/admin/withdrawals/${encodeURIComponent(id)}`, {
-            method: 'DELETE',
-            headers: { "x-admin-token": localStorage.getItem('adminToken') }
-          });
+      let failed =
+        0;
+
+      for (
+        const index of
+        Array.from(
+          selectedWithdrawals
+        )
+      ) {
+        const withdrawal =
+          allWithdrawals[
+            index
+          ];
+
+        const id =
+          withdrawalId(
+            withdrawal
+          );
+
+        if (
+          !id
+        ) {
+          failed++;
+          continue;
         }
-        selectedWithdrawals.clear();
-        showToast("Selected withdrawals deleted.");
-        fetchWithdrawals();
+
+        try {
+          const response =
+            await fetch(
+              "/admin/withdrawals/" +
+                encodeURIComponent(
+                  id
+                ) +
+                "/approve",
+              {
+                method:
+                  "PATCH",
+                headers: {
+                  "x-admin-token":
+                    localStorage.getItem(
+                      "adminToken"
+                    )
+                }
+              }
+            );
+
+          if (
+            !response.ok
+          ) {
+            failed++;
+          }
+        } catch (error) {
+          failed++;
+        }
       }
+
+      selectedWithdrawals.clear();
+
+      showToast(
+        failed
+          ? "Some withdrawals could not be approved."
+          : "Selected withdrawals approved."
+      );
+
+      fetchWithdrawals();
     }
 
-    // Export withdrawals to CSV
+    async function bulkRejectWithdrawals() {
+      let failed =
+        0;
+
+      for (
+        const index of
+        Array.from(
+          selectedWithdrawals
+        )
+      ) {
+        const withdrawal =
+          allWithdrawals[
+            index
+          ];
+
+        const id =
+          withdrawalId(
+            withdrawal
+          );
+
+        if (
+          !id
+        ) {
+          failed++;
+          continue;
+        }
+
+        try {
+          const response =
+            await fetch(
+              "/admin/withdrawals/" +
+                encodeURIComponent(
+                  id
+                ) +
+                "/reject",
+              {
+                method:
+                  "PATCH",
+                headers: {
+                  "x-admin-token":
+                    localStorage.getItem(
+                      "adminToken"
+                    )
+                }
+              }
+            );
+
+          if (
+            !response.ok
+          ) {
+            failed++;
+          }
+        } catch (error) {
+          failed++;
+        }
+      }
+
+      selectedWithdrawals.clear();
+
+      showToast(
+        failed
+          ? "Some withdrawals could not be rejected."
+          : "Selected withdrawals rejected."
+      );
+
+      fetchWithdrawals();
+    }
+
+    async function bulkDeleteWithdrawals() {
+      if (
+        !confirm(
+          "Are you sure you want to delete selected withdrawals?"
+        )
+      ) {
+        return;
+      }
+
+      let failed =
+        0;
+
+      for (
+        const index of
+        Array.from(
+          selectedWithdrawals
+        )
+      ) {
+        const withdrawal =
+          allWithdrawals[
+            index
+          ];
+
+        const id =
+          withdrawalId(
+            withdrawal
+          );
+
+        if (
+          !id
+        ) {
+          failed++;
+          continue;
+        }
+
+        try {
+          const response =
+            await fetch(
+              "/admin/withdrawals/" +
+                encodeURIComponent(
+                  id
+                ),
+              {
+                method:
+                  "DELETE",
+                headers: {
+                  "x-admin-token":
+                    localStorage.getItem(
+                      "adminToken"
+                    )
+                }
+              }
+            );
+
+          if (
+            !response.ok
+          ) {
+            failed++;
+          }
+        } catch (error) {
+          failed++;
+        }
+      }
+
+      selectedWithdrawals.clear();
+
+      showToast(
+        failed
+          ? "Some withdrawals could not be deleted."
+          : "Selected withdrawals deleted."
+      );
+
+      fetchWithdrawals();
+    }
+
     function exportWithdrawalsCSV() {
-      const csv = [
-        ["ID", "User", "Amount", "Method", "Status", "Requested At"],
-        ...allWithdrawals.map(wdl => [
-          withdrawalId(wdl), wdl.username || wdl.user || "", wdl.amount, wdl.method, wdl.status, wdl.createdAt ? new Date(wdl.createdAt).toLocaleString() : (wdl.requestedAt ? new Date(wdl.requestedAt).toLocaleString() : "")
-        ])
-      ].map(row => row.map(String).map(s=>`"${s.replace(/"/g,'""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "withdrawals.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Exported to CSV!");
+      const rows =
+        [
+          [
+            "ID",
+            "User",
+            "Amount",
+            "Method",
+            "Status",
+            "Requested At"
+          ],
+          ...allWithdrawals.map(
+            function (
+              withdrawal
+            ) {
+              return [
+                withdrawalId(
+                  withdrawal
+                ),
+
+                withdrawal.username ||
+                  withdrawal.user ||
+                  "",
+
+                withdrawal.amount ||
+                  0,
+
+                withdrawal.method ||
+                  "",
+
+                withdrawal.status ||
+                  "Pending",
+
+                withdrawal.createdAt
+                  ? new Date(
+                      withdrawal.createdAt
+                    ).toLocaleString()
+                  : withdrawal.requestedAt
+                    ? new Date(
+                        withdrawal.requestedAt
+                      ).toLocaleString()
+                    : ""
+              ];
+            }
+          )
+        ];
+
+      const csv =
+        rows
+          .map(function (
+            row
+          ) {
+            return row
+              .map(function (
+                value
+              ) {
+                return (
+                  '"' +
+                  String(
+                    value
+                  ).replace(
+                    /"/g,
+                    '""'
+                  ) +
+                  '"'
+                );
+              })
+              .join(",");
+          })
+          .join("\n");
+
+      const blob =
+        new Blob(
+          [csv],
+          {
+            type:
+              "text/csv"
+          }
+        );
+
+      const url =
+        URL.createObjectURL(
+          blob
+        );
+
+      const link =
+        document.createElement(
+          "a"
+        );
+
+      link.href =
+        url;
+
+      link.download =
+        "withdrawals.csv";
+
+      link.click();
+
+      URL.revokeObjectURL(
+        url
+      );
+
+      showToast(
+        "Exported to CSV."
+      );
     }
 
-    // Toast and logout helpers
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.className = "toast show";
-      setTimeout(() => { toast.className = "toast"; }, 3000);
+    function showToast(
+      message
+    ) {
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+      toast.textContent =
+        message;
+
+      toast.className =
+        "toast show";
+
+      setTimeout(
+        function () {
+          toast.className =
+            "toast";
+        },
+        3000
+      );
     }
+
     function logout() {
-      localStorage.removeItem("adminToken");
-      window.location.href = "/admin-panel/login.html";
+      localStorage.removeItem(
+        "adminToken"
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
 
-    // Modal close on outside click
-    window.onclick = function(event) {
-      if (event.target.classList.contains('modal')) {
-        event.target.style.display = "none";
+    function applyTheme() {
+      const saved =
+        localStorage.getItem(
+          "adminDarkMode"
+        );
+
+      const dark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : window.matchMedia &&
+              window.matchMedia(
+                "(prefers-color-scheme: dark)"
+              ).matches;
+
+      document.documentElement.classList.toggle(
+        "dark",
+        dark
+      );
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+    }
+
+    window.addEventListener(
+      "message",
+      function (
+        event
+      ) {
+        if (
+          event.data &&
+          event.data.type ===
+            "setDarkMode"
+        ) {
+          localStorage.setItem(
+            "adminDarkMode",
+            event.data.enable
+              ? "true"
+              : "false"
+          );
+
+          applyTheme();
+        }
       }
-    }
+    );
 
-    // Initial load
-    fetchWithdrawals();
-  </script>
-<script>
-window.addEventListener("message", function(event) {
-  if (event.data && event.data.type === "setDarkMode") {
-    if (event.data.enable) {
-      document.body.classList.add("dark");
-      document.documentElement.classList.add("dark");
-    } else {
-      document.body.classList.remove("dark");
-      document.documentElement.classList.remove("dark");
-    }
-  }
-});
-// On load, also check localStorage (for direct navigation)
-if (localStorage.getItem("adminDarkMode") === "true") {
-  document.body.classList.add("dark");
-  document.documentElement.classList.add("dark");
-}
-</script>
-</body>
-</html>
+    window.addEventListener(
+      "storage",
+      function (
+        event
+      ) {
+        if (
+          event.key ===
+          "adminDarkMode"
+        ) {
+          applyTheme();
+        }
+      }
+    );
+
+    window.addEventListener(
+      "click",
+      function (
+        event
+      ) {
+        document
+          .query         
