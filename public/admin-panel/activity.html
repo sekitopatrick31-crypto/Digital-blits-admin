@@ -2,18 +2,354 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Admin - User Activity & Logs</title>
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <title>User Activity &amp; Logs · Digital-Blitz</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    :root {
+      --page-bg: #f3f6f8;
+      --panel-bg: #ffffff;
+      --panel-soft: #f8fafb;
+      --text: #17232e;
+      --muted: #697786;
+      --line: #dde5ea;
+      --primary: #13785c;
+      --primary-hover: #0f624a;
+      --primary-soft: #e8f3ef;
+      --shadow: 0 12px 36px rgba(24, 42, 54, 0.08);
+    }
+
+    html.dark,
+    body.dark {
+      --page-bg: #0f1720;
+      --panel-bg: #18232d;
+      --panel-soft: #111c26;
+      --text: #edf3f6;
+      --muted: #9daaba;
+      --line: #293947;
+      --primary: #55d0a6;
+      --primary-hover: #70ddb8;
+      --primary-soft: rgba(85, 208, 166, 0.12);
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--page-bg);
+      font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(19, 120, 92, 0.16);
+      outline-offset: 2px;
+    }
+
+    .main-content {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .dashboard-container {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .admin-section {
+      display: flex;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      min-height: 72px;
+      flex: 0 0 72px;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-header h2 {
+      min-width: 190px;
+      margin: 0 auto 0 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    #searchInput {
+      width: 300px;
+      height: 40px;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    #searchInput:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .add-btn,
+    .export-btn,
+    .page-button {
+      min-height: 40px;
+      padding: 0 13px;
+      color: #ffffff;
+      background: var(--primary);
+      border: 0;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 650;
+      transition: 180ms ease;
+    }
+
+    .add-btn:hover,
+    .export-btn:hover,
+    .page-button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .table-responsive {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 0 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th,
+    td {
+      height: 52px;
+      padding: 8px 10px;
+      color: var(--text);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 44px;
+      color: var(--muted);
+      background: var(--panel-bg);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background 140ms ease;
+    }
+
+    tbody tr:hover {
+      background: var(--panel-soft);
+    }
+
+    .log-index {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .log-time,
+    .log-details {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .log-user {
+      font-weight: 650;
+    }
+
+    .log-action {
+      display: inline-flex;
+      min-height: 26px;
+      align-items: center;
+      padding: 4px 8px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .log-details {
+      max-width: 520px;
+      line-height: 1.45;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .table-footer {
+      display: flex;
+      min-height: 62px;
+      flex: 0 0 62px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--panel-soft);
+      border-top: 1px solid var(--line);
+    }
+
+    .record-count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      display: grid;
+      min-height: 260px;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 30000;
+      left: 50%;
+      bottom: 28px;
+      visibility: hidden;
+      min-width: 180px;
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
+      opacity: 0;
+      color: #ffffff;
+      background: #17232e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      font-size: 13px;
+      text-align: center;
+      transform: translate(-50%, 8px);
+      transition: 180ms ease;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 980px) {
+      .section-header {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 12px;
+      }
+
+      .section-header h2 {
+        width: 100%;
+        margin: 0;
+      }
+
+      #searchInput {
+        flex: 1 1 220px;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-container {
+        padding: 12px;
+      }
+
+      .section-header button {
+        flex: 1 1 140px;
+      }
+
+      .table-responsive {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        height: auto;
+        min-height: 62px;
+      }
+    }
+  </style>
 </head>
+
 <body>
   <script>
-    // Redirect to login if token missing
-    const token = localStorage.getItem("adminToken");
+    const token =
+      localStorage.getItem("adminToken");
+
     if (!token) {
-      alert("Access denied. Please login.");
-      window.location.href = "/admin-panel/login.html";
+      alert(
+        "Access denied. Please login."
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
   </script>
 
@@ -21,10 +357,25 @@
     <main class="dashboard-container">
       <section class="admin-section">
         <div class="section-header">
-          <h2>User Activity & Logs</h2>
-          <input type="text" id="searchInput" placeholder="Search by user, action, or details..." oninput="searchLogs()" />
-          <button class="export-btn" onclick="exportLogsCSV()"><i class="fa fa-download"></i> Export CSV</button>
+          <h2>User Activity &amp; Logs</h2>
+
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by user, action, or details..."
+            oninput="searchLogs()"
+          />
+
+          <button
+            class="export-btn"
+            type="button"
+            onclick="exportLogsCSV()"
+          >
+            <i class="fa fa-download"></i>
+            Export CSV
+          </button>
         </div>
+
         <div class="table-responsive">
           <table>
             <thead>
@@ -36,153 +387,599 @@
                 <th>Details</th>
               </tr>
             </thead>
-            <tbody id="logsTable">
-              <!-- Log rows injected dynamically -->
-            </tbody>
+            <tbody id="logsTable"></tbody>
           </table>
         </div>
-        <div style="margin-top:1rem;display:flex;gap:0.5rem;">
-          <button class="add-btn" onclick="refreshLogs()"><i class="fa fa-refresh"></i> Refresh</button>
+
+        <div class="table-footer">
+          <div class="record-count" id="recordCount">
+            0 records
+          </div>
+
+          <div class="footer-actions">
+            <button
+              class="add-btn"
+              type="button"
+              onclick="refreshLogs()"
+            >
+              <i class="fa fa-refresh"></i>
+              Refresh
+            </button>
+          </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toast" class="toast"></div>
 
   <script>
-    let allLogs = [];
+    let allLogs =
+      [];
 
-    // Fetch all logs from API
     async function fetchLogs() {
       try {
-        const res = await fetch('/admin/export-logs-csv', {
-          headers: { 'x-admin-token': localStorage.getItem('adminToken') }
-        });
-        if (res.status === 404) {
-          allLogs = [];
-          renderLogs([]);
+        const response =
+          await fetch(
+            "/admin/export-logs-csv",
+            {
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        if (
+          response.status ===
+          404
+        ) {
+          allLogs =
+            [];
+
+          renderLogs(
+            allLogs
+          );
+
           return;
         }
-        const csv = await res.text();
-        allLogs = parseCsvToObjects(csv);
-        renderLogs(allLogs);
-      } catch (err) {
-        alert("Session expired or unauthorized. Please login again.");
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            "Unauthorized"
+          );
+        }
+
+        const csv =
+          await response.text();
+
+        allLogs =
+          parseCsvToObjects(
+            csv
+          );
+
+        renderLogs(
+          allLogs
+        );
+      } catch (error) {
+        alert(
+          "Session expired or unauthorized. Please login again."
+        );
+
         logout();
       }
     }
 
-    // Parse CSV to array of objects
-    function parseCsvToObjects(csv) {
-      const lines = csv.split('\n').filter(l=>l.trim().length);
-      if (lines.length < 2) return [];
-      const headers = lines[0].replace(/\r/g, '').split(',');
-      return lines.slice(1).map(line => {
-        // Split only on commas not inside quotes
-        let parts = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          let char = line[i];
-          if (char === '"') inQuotes = !inQuotes;
-          else if (char === ',' && !inQuotes) { parts.push(current.replace(/^"|"$/g,'')); current = ''; }
-          else current += char;
+    function parseCsvToObjects(
+      csv
+    ) {
+      const lines =
+        String(
+          csv
+        )
+          .split("\n")
+          .filter(function (
+            line
+          ) {
+            return line.trim()
+              .length;
+          });
+
+      if (
+        lines.length < 2
+      ) {
+        return [];
+      }
+
+      const headers =
+        lines[0]
+          .replace(
+            /\r/g,
+            ""
+          )
+          .split(",");
+
+      return lines
+        .slice(
+          1
+        )
+        .map(function (
+          line
+        ) {
+          const parts =
+            [];
+
+          let current =
+            "";
+
+          let inQuotes =
+            false;
+
+          for (
+            let index =
+              0;
+            index <
+            line.length;
+            index++
+          ) {
+            const character =
+              line[index];
+
+            if (
+              character ===
+              '"'
+            ) {
+              inQuotes =
+                !inQuotes;
+            } else if (
+              character ===
+                "," &&
+              !inQuotes
+            ) {
+              parts.push(
+                current.replace(
+                  /^"|"$/g,
+                  ""
+                )
+              );
+
+              current =
+                "";
+            } else {
+              current +=
+                character;
+            }
+          }
+
+          parts.push(
+            current.replace(
+              /^"|"$/g,
+              ""
+            )
+          );
+
+          const object =
+            {};
+
+          headers.forEach(
+            function (
+              header,
+              index
+            ) {
+              object[
+                header
+              ] =
+                parts[
+                  index
+                ] ||
+                "";
+            }
+          );
+
+          return object;
+        });
+    }
+
+    function escapeHtml(
+      value = ""
+    ) {
+      return String(
+        value
+      ).replace(
+        /[&<>"']/g,
+        function (
+          character
+        ) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+          }[
+            character
+          ];
         }
-        parts.push(current.replace(/^"|"$/g,''));
-        let obj = {};
-        headers.forEach((h, idx) => obj[h] = parts[idx]);
-        return obj;
-      });
-    }
-
-    // Render logs in table
-    function renderLogs(logs) {
-      const table = document.getElementById("logsTable");
-      table.innerHTML = "";
-      logs.forEach((log, idx) => {
-        table.innerHTML += `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${log.timestamp ? new Date(log.timestamp).toLocaleString() : ""}</td>
-            <td>${log.username || log.user || ""}</td>
-            <td>${log.action || ""}</td>
-            <td>${formatDetails(log)}</td>
-          </tr>
-        `;
-      });
-    }
-
-    function formatDetails(log) {
-      // Show combo, transaction, etc. details as JSON if available
-      let details = '';
-      if (log.combo) details += 'Combo: ' + (typeof log.combo === 'string' ? log.combo : JSON.stringify(log.combo));
-      if (log.transaction) details += ' Transaction: ' + (typeof log.transaction === 'string' ? log.transaction : JSON.stringify(log.transaction));
-      if (log.details) details += ' Details: ' + log.details;
-      if (!details && log.message) details = log.message;
-      return details || "-";
-    }
-
-    // Search
-    function searchLogs() {
-      const query = document.getElementById("searchInput").value.toLowerCase();
-      const filtered = allLogs.filter(log =>
-        (log.username && log.username.toLowerCase().includes(query)) ||
-        (log.user && log.user.toLowerCase().includes(query)) ||
-        (log.action && log.action.toLowerCase().includes(query)) ||
-        (log.details && log.details.toLowerCase().includes(query)) ||
-        (log.message && log.message.toLowerCase().includes(query)) ||
-        (JSON.stringify(log.combo || "").toLowerCase().includes(query)) ||
-        (JSON.stringify(log.transaction || "").toLowerCase().includes(query))
       );
-      renderLogs(filtered);
     }
 
-    // Export logs to CSV (again)
+    function renderLogs(
+      logs
+    ) {
+      const table =
+        document.getElementById(
+          "logsTable"
+        );
+
+      table.innerHTML =
+        "";
+
+      if (
+        !logs.length
+      ) {
+        table.innerHTML =
+          `
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  No activity records found
+                </div>
+              </td>
+            </tr>
+          `;
+
+        document
+          .getElementById(
+            "recordCount"
+          )
+          .textContent =
+          "0 records";
+
+        return;
+      }
+
+      logs.forEach(
+        function (
+          log,
+          index
+        ) {
+          let timestamp =
+            "";
+
+          if (
+            log.timestamp
+          ) {
+            timestamp =
+              new Date(
+                log.timestamp
+              ).toLocaleString();
+          }
+
+          table.innerHTML +=
+            `
+              <tr>
+                <td>
+                  <span class="log-index">
+                    ${index + 1}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="log-time">
+                    ${escapeHtml(
+                      timestamp
+                    )}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="log-user">
+                    ${escapeHtml(
+                      log.username ||
+                      log.user ||
+                      ""
+                    )}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="log-action">
+                    ${escapeHtml(
+                      log.action ||
+                      ""
+                    )}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="log-details">
+                    ${escapeHtml(
+                      formatDetails(
+                        log
+                      )
+                    )}
+                  </div>
+                </td>
+              </tr>
+            `;
+        }
+      );
+
+      document
+        .getElementById(
+          "recordCount"
+        )
+        .textContent =
+        logs.length +
+        (
+          logs.length ===
+          1
+            ? " record"
+            : " records"
+        );
+    }
+
+    function formatDetails(
+      log
+    ) {
+      const details =
+        [];
+
+      if (
+        log.combo
+      ) {
+        details.push(
+          "Combo: " +
+            (
+              typeof log.combo ===
+              "string"
+                ? log.combo
+                : JSON.stringify(
+                    log.combo
+                  )
+            )
+        );
+      }
+
+      if (
+        log.transaction
+      ) {
+        details.push(
+          "Transaction: " +
+            (
+              typeof log.transaction ===
+              "string"
+                ? log.transaction
+                : JSON.stringify(
+                    log.transaction
+                  )
+            )
+        );
+      }
+
+      if (
+        log.details
+      ) {
+        details.push(
+          "Details: " +
+            log.details
+        );
+      }
+
+      if (
+        !details.length &&
+        log.message
+      ) {
+        details.push(
+          log.message
+        );
+      }
+
+      return (
+        details.length
+          ? details.join(
+              " • "
+            )
+          : "-"
+      );
+    }
+
+    function searchLogs() {
+      const query =
+        document
+          .getElementById(
+            "searchInput"
+          )
+          .value
+          .trim()
+          .toLowerCase();
+
+      if (
+        !query
+      ) {
+        renderLogs(
+          allLogs
+        );
+
+        return;
+      }
+
+      const filtered =
+        allLogs.filter(
+          function (
+            log
+          ) {
+            return (
+              (
+                log.username &&
+                log.username
+                  .toLowerCase()
+                  .includes(query)
+              ) ||
+              (
+                log.user &&
+                log.user
+                  .toLowerCase()
+                  .includes(query)
+              ) ||
+              (
+                log.action &&
+                log.action
+                  .toLowerCase()
+                  .includes(query)
+              ) ||
+              (
+                log.details &&
+                log.details
+                  .toLowerCase()
+                  .includes(query)
+              ) ||
+              (
+                log.message &&
+                log.message
+                  .toLowerCase()
+                  .includes(query)
+              ) ||
+              JSON.stringify(
+                log.combo ||
+                ""
+              )
+                .toLowerCase()
+                .includes(query) ||
+              JSON.stringify(
+                log.transaction ||
+                ""
+              )
+                .toLowerCase()
+                .includes(query)
+            );
+          }
+        );
+
+      renderLogs(
+        filtered
+      );
+    }
+
     function exportLogsCSV() {
-      window.open('/admin/export-logs-csv', '_blank');
-      showToast("Logs exported!");
+      window.open(
+        "/admin/export-logs-csv",
+        "_blank"
+      );
+
+      showToast(
+        "Logs exported."
+      );
     }
 
-    // Refresh
     function refreshLogs() {
       fetchLogs();
-      showToast("Logs refreshed!");
+      showToast(
+        "Logs refreshed."
+      );
     }
 
-    // Toast and logout helpers
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.className = "toast show";
-      setTimeout(() => { toast.className = "toast"; }, 3000);
+    function showToast(
+      message
+    ) {
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+      toast.textContent =
+        message;
+
+      toast.className =
+        "toast show";
+
+      setTimeout(
+        function () {
+          toast.className =
+            "toast";
+        },
+        3000
+      );
     }
+
     function logout() {
-      localStorage.removeItem("adminToken");
-      window.location.href = "/admin-panel/login.html";
+      localStorage.removeItem(
+        "adminToken"
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
 
-    // Initial load
+    function applyTheme() {
+      const saved =
+        localStorage.getItem(
+          "adminDarkMode"
+        );
+
+      const dark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : window.matchMedia &&
+              window.matchMedia(
+                "(prefers-color-scheme: dark)"
+              ).matches;
+
+      document.documentElement.classList.toggle(
+        "dark",
+        dark
+      );
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+    }
+
+    window.addEventListener(
+      "message",
+      function (
+        event
+      ) {
+        if (
+          event.data &&
+          event.data.type ===
+            "setDarkMode"
+        ) {
+          localStorage.setItem(
+            "adminDarkMode",
+            event.data.enable
+              ? "true"
+              : "false"
+          );
+
+          applyTheme();
+        }
+      }
+    );
+
+    window.addEventListener(
+      "storage",
+      function (
+        event
+      ) {
+        if (
+          event.key ===
+          "adminDarkMode"
+        ) {
+          applyTheme();
+        }
+      }
+    );
+
+    applyTheme();
     fetchLogs();
   </script>
-<script>
-window.addEventListener("message", function(event) {
-  if (event.data && event.data.type === "setDarkMode") {
-    if (event.data.enable) {
-      document.body.classList.add("dark");
-      document.documentElement.classList.add("dark");
-    } else {
-      document.body.classList.remove("dark");
-      document.documentElement.classList.remove("dark");
-    }
-  }
-});
-// On load, also check localStorage (for direct navigation)
-if (localStorage.getItem("adminDarkMode") === "true") {
-  document.body.classList.add("dark");
-  document.documentElement.classList.add("dark");
-}
-</script>
 </body>
 </html>
