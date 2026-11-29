@@ -2,30 +2,540 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Admin - Tasks Management</title>
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <title>Tasks Management · Digital-Blitz</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
   <style>
-    /* Pagination controls */
-    .pagination { display:flex; gap:8px; align-items:center; margin-top:12px; }
-    .pagination button { padding:6px 10px; border-radius:6px; border:1px solid #ddd; background:#fff; cursor:pointer; }
-    .pagination button:disabled { opacity:0.5; cursor:not-allowed; }
-    .page-info { font-size:13px; color:#555; }
-    /* Make sure table area scrolls modestly */
-    .table-responsive { max-height: 62vh; overflow:auto; }
-    @media (max-width:600px) {
-      .table-responsive { max-height: 50vh; }
+    :root {
+      --page-bg: #f3f6f8;
+      --panel-bg: #ffffff;
+      --panel-soft: #f8fafb;
+      --text: #17232e;
+      --muted: #697786;
+      --line: #dde5ea;
+      --primary: #13785c;
+      --primary-hover: #0f624a;
+      --primary-soft: #e8f3ef;
+      --danger: #c83d32;
+      --danger-soft: #fcedeb;
+      --success: #13785c;
+      --shadow: 0 12px 36px rgba(24, 42, 54, 0.08);
+    }
+
+    html.dark,
+    body.dark {
+      --page-bg: #0f1720;
+      --panel-bg: #18232d;
+      --panel-soft: #111c26;
+      --text: #edf3f6;
+      --muted: #9daaba;
+      --line: #293947;
+      --primary: #55d0a6;
+      --primary-hover: #70ddb8;
+      --primary-soft: rgba(85, 208, 166, 0.12);
+      --danger: #ff9187;
+      --danger-soft: rgba(255, 145, 135, 0.12);
+      --success: #78ddb7;
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--page-bg);
+      font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid rgba(19, 120, 92, 0.16);
+      outline-offset: 2px;
+    }
+
+    .main-content {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .dashboard-container {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .admin-section {
+      display: flex;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      min-height: 72px;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-header h2 {
+      min-width: 160px;
+      margin: 0 auto 0 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    #searchInput {
+      width: 280px;
+      height: 40px;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    #searchInput:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .add-btn,
+    .export-btn,
+    .bulk-btn,
+    .page-button {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 650;
+      transition: 180ms ease;
+    }
+
+    .add-btn,
+    .export-btn {
+      color: #ffffff;
+      background: var(--primary);
+      border: 0;
+    }
+
+    .add-btn:hover,
+    .export-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .table-responsive {
+      min-height: 0;
+      max-height: none;
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 0 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th,
+    td {
+      height: 52px;
+      padding: 8px 10px;
+      color: var(--text);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 44px;
+      color: var(--muted);
+      background: var(--panel-bg);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background 140ms ease;
+    }
+
+    tbody tr:hover {
+      background: var(--panel-soft);
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .status-badge,
+    .status-active,
+    .status-danger,
+    .status-suspended,
+    .status-pending {
+      display: inline-flex;
+      min-width: 82px;
+      min-height: 26px;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-active {
+      color: var(--success);
+      background: var(--primary-soft);
+    }
+
+    .status-danger,
+    .status-pending {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .status-suspended {
+      color: var(--muted);
+      background: var(--panel-soft);
+    }
+
+    .action-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      display: inline-grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+    }
+
+    .icon-btn:hover {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .icon-btn.complete:hover {
+      color: var(--success);
+    }
+
+    .icon-btn.delete:hover {
+      color: var(--danger);
+    }
+
+    .table-footer {
+      display: flex;
+      min-height: 62px;
+      flex: 0 0 62px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--panel-soft);
+      border-top: 1px solid var(--line);
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-button {
+      min-height: 36px;
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+    }
+
+    .page-button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      min-width: 100px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .bulk-actions {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bulk-btn {
+      color: #ffffff;
+      background: #34495a;
+      border: 0;
+    }
+
+    .bulk-btn:hover {
+      background: #263a49;
+    }
+
+    .bulk-actions .bulk-btn:last-child {
+      background: var(--danger);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 15000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 15, 24, 0.58);
+      backdrop-filter: blur(7px);
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      position: relative;
+      width: 420px;
+      max-width: 100%;
+      padding: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-content h2 {
+      margin: 0 46px 16px 0;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    .close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      color: var(--muted);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #taskForm {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field-group label {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    #taskForm input,
+    #taskForm select {
+      width: 100%;
+      height: 42px;
+      padding: 0 11px;
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    #taskForm input:focus,
+    #taskForm select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .cancel-btn {
+      min-height: 40px;
+      padding: 0 13px;
+      color: var(--text);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 30000;
+      left: 50%;
+      bottom: 28px;
+      visibility: hidden;
+      min-width: 180px;
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
+      opacity: 0;
+      color: #ffffff;
+      background: #17232e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      font-size: 13px;
+      text-align: center;
+      transform: translate(-50%, 8px);
+      transition: 180ms ease;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 980px) {
+      .section-header {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 12px;
+      }
+
+      .section-header h2 {
+        width: 100%;
+        margin: 0;
+      }
+
+      #searchInput {
+        flex: 1 1 220px;
+        width: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-container {
+        padding: 12px;
+      }
+
+      .section-header button {
+        flex: 1 1 140px;
+      }
+
+      .table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+        height: auto;
+        min-height: 62px;
+      }
+
+      .table-responsive {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .pagination,
+      .bulk-actions {
+        width: 100%;
+      }
+
+      .bulk-actions {
+        flex-wrap: wrap;
+      }
+
+      .modal {
+        padding: 12px;
+      }
     }
   </style>
 </head>
+
 <body>
   <script>
-    // Redirect to login if token missing
-    const token = localStorage.getItem("adminToken");
+    const token =
+      localStorage.getItem("adminToken");
+
     if (!token) {
-      alert("Access denied. Please login.");
-      window.location.href = "/admin-panel/login.html";
+      alert(
+        "Access denied. Please login."
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
   </script>
 
@@ -34,15 +544,44 @@
       <section class="admin-section">
         <div class="section-header">
           <h2>Tasks Management</h2>
-          <input type="text" id="searchInput" placeholder="Search by task name, user, or status..." oninput="searchTasks()" />
-          <button class="add-btn" onclick="showAddTaskModal()"><i class="fa fa-plus"></i> Add Task</button>
-          <button class="export-btn" onclick="exportTasksCSV()"><i class="fa fa-download"></i> Export CSV</button>
+
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by task name, user, or status..."
+            oninput="searchTasks()"
+          />
+
+          <button
+            class="add-btn"
+            type="button"
+            onclick="showAddTaskModal()"
+          >
+            <i class="fa fa-plus"></i>
+            Add Task
+          </button>
+
+          <button
+            class="export-btn"
+            type="button"
+            onclick="exportTasksCSV()"
+          >
+            <i class="fa fa-download"></i>
+            Export CSV
+          </button>
         </div>
+
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th><input type="checkbox" id="selectAllTasks" onclick="toggleSelectAllTasks(this)"></th>
+                <th>
+                  <input
+                    type="checkbox"
+                    id="selectAllTasks"
+                    onclick="toggleSelectAllTasks(this)"
+                  />
+                </th>
                 <th>Task ID</th>
                 <th>User</th>
                 <th>Task Name</th>
@@ -51,455 +590,1667 @@
                 <th>Actions</th>
               </tr>
             </thead>
-            <tbody id="tasksTable">
-              <!-- Task rows injected dynamically -->
-            </tbody>
+
+            <tbody id="tasksTable"></tbody>
           </table>
         </div>
 
-        <!-- Pagination controls -->
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-          <div class="pagination" id="paginationControls" style="display:none;">
-            <button id="prevPage" onclick="changePage(currentPage-1)">Prev</button>
-            <div class="page-info" id="pageInfo"></div>
-            <button id="nextPage" onclick="changePage(currentPage+1)">Next</button>
+        <div class="table-footer">
+          <div
+            class="pagination"
+            id="paginationControls"
+            style="display:none;"
+          >
+            <button
+              class="page-button"
+              id="prevPage"
+              type="button"
+              onclick="changePage(currentPage - 1)"
+            >
+              Previous
+            </button>
+
+            <div
+              class="page-info"
+              id="pageInfo"
+            ></div>
+
+            <button
+              class="page-button"
+              id="nextPage"
+              type="button"
+              onclick="changePage(currentPage + 1)"
+            >
+              Next
+            </button>
           </div>
 
-          <div id="bulkActionsWrapper" style="margin-left:auto;">
-            <div class="bulk-actions" id="bulkActions" style="display:none;">
-              <button class="bulk-btn" onclick="bulkCompleteTasks()"><i class="fa fa-check"></i> Mark Complete</button>
-              <button class="bulk-btn" onclick="bulkDeleteTasks()"><i class="fa fa-trash"></i> Delete Selected</button>
-            </div>
+          <div
+            class="bulk-actions"
+            id="bulkActions"
+          >
+            <button
+              class="bulk-btn"
+              type="button"
+              onclick="bulkCompleteTasks()"
+            >
+              <i class="fa fa-check"></i>
+              Mark Complete
+            </button>
+
+            <button
+              class="bulk-btn"
+              type="button"
+              onclick="bulkDeleteTasks()"
+            >
+              <i class="fa fa-trash"></i>
+              Delete Selected
+            </button>
           </div>
         </div>
-
       </section>
     </main>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toast" class="toast"></div>
 
-  <!-- Add/Edit Task Modal -->
-  <div class="modal" id="taskModal">
+  <div class="modal" id="taskModal" aria-hidden="true">
     <div class="modal-content">
-      <span class="close" onclick="closeTaskModal()">&times;</span>
-      <h2 id="taskModalTitle">Add Task</h2>
+      <span
+        class="close"
+        onclick="closeTaskModal()"
+      >
+        &times;
+      </span>
+
+      <h2 id="taskModalTitle">
+        Add Task
+      </h2>
+
       <form id="taskForm">
-        <input type="text" id="modalUser" placeholder="Assigned User" required />
-        <input type="text" id="modalTaskName" placeholder="Task Name" required />
-        <select id="modalStatus" required>
-          <option value="Pending">Pending</option>
-          <option value="Completed">Completed</option>
-        </select>
-        <button type="submit" class="add-btn">Save</button>
+        <div class="field-group">
+          <label for="modalUser">Assigned User</label>
+          <input
+            type="text"
+            id="modalUser"
+            placeholder="Username"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="modalTaskName">Task Name</label>
+          <input
+            type="text"
+            id="modalTaskName"
+            placeholder="Task name"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="modalStatus">Status</label>
+          <select id="modalStatus" required>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            onclick="closeTaskModal()"
+          >
+            Cancel
+          </button>
+
+          <button type="submit" class="add-btn">
+            Save
+          </button>
+        </div>
       </form>
     </div>
   </div>
 
   <script>
-    // --- TASKS MANAGEMENT WITH PAGINATION ---
-    let selectedTasks = new Set();
-    let editingTaskIndex = null;
-    let allTasks = []; // full array (fallback)
-    let serverSupportsPaging = false;
-    let currentPage = 1;
-    let perPage = 50;
-    let totalPages = 1;
-    let currentViewTasks = []; // tasks currently displayed (for current page/filter)
+    let selectedTasks =
+      new Set();
 
-    // Utility: sort tasks newest-first by completedAt > startedAt > createdAt
-    function sortTasksDesc(arr) {
-      return arr.sort((a, b) => {
-        const getDate = (t) => {
-          const d = t.completedAt || t.startedAt || t.createdAt || t.createdAt;
-          return d ? new Date(d).getTime() : 0;
-        };
-        return getDate(b) - getDate(a);
-      });
+    let editingTaskIndex =
+      null;
+
+    let allTasks =
+      [];
+
+    let serverSupportsPaging =
+      false;
+
+    let currentPage =
+      1;
+
+    let perPage =
+      50;
+
+    let totalPages =
+      1;
+
+    let currentViewTasks =
+      [];
+
+    function sortTasksDesc(
+      tasks
+    ) {
+      return tasks.sort(
+        function (
+          first,
+          second
+        ) {
+          function getDate(
+            task
+          ) {
+            const date =
+              task.completedAt ||
+              task.startedAt ||
+              task.createdAt ||
+              "";
+
+            return date
+              ? new Date(
+                  date
+                ).getTime()
+              : 0;
+          }
+
+          return (
+            getDate(
+              second
+            ) -
+            getDate(
+              first
+            )
+          );
+        }
+      );
     }
 
-    // Try to request server-side paginated tasks (if backend supports page/limit)
-    async function fetchTasks(page = 1, limit = perPage) {
-      try {
-        // Attempt server paginated request
-        const url = `/admin/tasks?page=${page}&limit=${limit}`;
-        const res = await fetch(url, {
-          headers: { 'x-admin-token': localStorage.getItem('adminToken') }
-        });
-        if (!res.ok) {
-          // fallback: fetch all tasks and paginate client-side
-          throw new Error('Server paginated request failed; falling back');
+    function escapeHtml(
+      value = ""
+    ) {
+      return String(
+        value
+      ).replace(
+        /[&<>"']/g,
+        function (
+          character
+        ) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+          }[
+            character
+          ];
         }
-        const data = await res.json();
+      );
+    }
 
-        // Heuristic: if server returned an object with items/total, use server paging
-        if (data && Array.isArray(data.items) && typeof data.total === 'number') {
-          serverSupportsPaging = true;
-          const items = sortTasksDesc(data.items);
-          currentViewTasks = items;
-          totalPages = Math.max(1, Math.ceil(data.total / limit));
-          currentPage = page;
-          renderTasks(items);
+    async function fetchTasks(
+      page = 1,
+      limit = perPage
+    ) {
+      try {
+        const response =
+          await fetch(
+            "/admin/tasks?page=" +
+              page +
+              "&limit=" +
+              limit,
+            {
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            "Server paging unavailable"
+          );
+        }
+
+        const data =
+          await response.json();
+
+        if (
+          data &&
+          Array.isArray(
+            data.items
+          ) &&
+          typeof data.total ===
+            "number"
+        ) {
+          serverSupportsPaging =
+            true;
+
+          currentViewTasks =
+            sortTasksDesc(
+              data.items
+            );
+
+          totalPages =
+            Math.max(
+              1,
+              Math.ceil(
+                data.total /
+                limit
+              )
+            );
+
+          currentPage =
+            page;
+
+          renderTasks(
+            currentViewTasks
+          );
+
           renderPagination();
           return;
         }
 
-        // If server returned an array (legacy), treat as full fetch and paginate client-side
-        if (Array.isArray(data)) {
-          serverSupportsPaging = false;
-          allTasks = sortTasksDesc(data);
-          totalPages = Math.max(1, Math.ceil(allTasks.length / perPage));
-          currentPage = 1;
-          renderTasksPage(1);
+        if (
+          Array.isArray(
+            data
+          )
+        ) {
+          serverSupportsPaging =
+            false;
+
+          allTasks =
+            sortTasksDesc(
+              data
+            );
+
+          totalPages =
+            Math.max(
+              1,
+              Math.ceil(
+                allTasks.length /
+                perPage
+              )
+            );
+
+          currentPage =
+            1;
+
+          renderTasksPage(
+            1
+          );
+
           return;
         }
 
-        // If response is unknown shape, fallback to client fetch of all
-        throw new Error('Unexpected tasks response; falling back to full fetch');
-      } catch (err) {
-        // Fallback: fetch all tasks once and paginate client-side
+        throw new Error(
+          "Unexpected response"
+        );
+      } catch (error) {
         try {
-          const res2 = await fetch('/admin/tasks', {
-            headers: { 'x-admin-token': localStorage.getItem('adminToken') }
-          });
-          if (!res2.ok) throw new Error('Unauthorized');
-          const data2 = await res2.json();
-          if (!Array.isArray(data2)) allTasks = [];
-          else allTasks = sortTasksDesc(data2);
-          totalPages = Math.max(1, Math.ceil(allTasks.length / perPage));
-          currentPage = 1;
-          renderTasksPage(currentPage);
-        } catch (e) {
-          console.error('fetchTasks fallback failed', e);
-          alert("Session expired or unauthorized. Please login again.");
+          const response =
+            await fetch(
+              "/admin/tasks",
+              {
+                headers: {
+                  "x-admin-token":
+                    localStorage.getItem(
+                      "adminToken"
+                    )
+                }
+              }
+            );
+
+          if (
+            !response.ok
+          ) {
+            throw new Error(
+              "Unauthorized"
+            );
+          }
+
+          const data =
+            await response.json();
+
+          serverSupportsPaging =
+            false;
+
+          allTasks =
+            Array.isArray(
+              data
+            )
+              ? sortTasksDesc(
+                  data
+                )
+              : [];
+
+          totalPages =
+            Math.max(
+              1,
+              Math.ceil(
+                allTasks.length /
+                perPage
+              )
+            );
+
+          currentPage =
+            1;
+
+          renderTasksPage(
+            currentPage
+          );
+        } catch (fallbackError) {
+          console.error(
+            "fetchTasks fallback failed",
+            fallbackError
+          );
+
+          alert(
+            "Session expired or unauthorized. Please login again."
+          );
+
           logout();
         }
       }
     }
 
-    function renderTasksPage(page) {
-      const start = (page - 1) * perPage;
-      const slice = allTasks.slice(start, start + perPage);
-      currentViewTasks = slice;
-      renderTasks(slice);
-      currentPage = page;
-      totalPages = Math.max(1, Math.ceil(allTasks.length / perPage));
+    function renderTasksPage(
+      page
+    ) {
+      const start =
+        (
+          page -
+          1
+        ) *
+        perPage;
+
+      currentViewTasks =
+        allTasks.slice(
+          start,
+          start +
+            perPage
+        );
+
+      renderTasks(
+        currentViewTasks
+      );
+
+      currentPage =
+        page;
+
+      totalPages =
+        Math.max(
+          1,
+          Math.ceil(
+            allTasks.length /
+            perPage
+          )
+        );
+
       renderPagination();
     }
 
     function renderPagination() {
-      const controls = document.getElementById('paginationControls');
-      const pageInfo = document.getElementById('pageInfo');
-      const prev = document.getElementById('prevPage');
-      const next = document.getElementById('nextPage');
+      const controls =
+        document.getElementById(
+          "paginationControls"
+        );
 
-      // Show pagination only if we have more than one page
-      if (totalPages > 1) {
-        controls.style.display = 'flex';
-        pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
-        prev.disabled = currentPage <= 1;
-        next.disabled = currentPage >= totalPages;
+      const pageInfo =
+        document.getElementById(
+          "pageInfo"
+        );
+
+      const previous =
+        document.getElementById(
+          "prevPage"
+        );
+
+      const next =
+        document.getElementById(
+          "nextPage"
+        );
+
+      if (
+        totalPages > 1
+      ) {
+        controls.style.display =
+          "flex";
+
+        pageInfo.textContent =
+          "Page " +
+          currentPage +
+          " of " +
+          totalPages;
+
+        previous.disabled =
+          currentPage <=
+          1;
+
+        next.disabled =
+          currentPage >=
+          totalPages;
       } else {
-        controls.style.display = 'none';
+        controls.style.display =
+          "none";
       }
     }
 
-    function changePage(newPage) {
-      if (serverSupportsPaging) {
-        // request server page
-        fetchTasks(newPage, perPage);
-      } else {
-        // client-side pagination
-        if (newPage < 1 || newPage > totalPages) return;
-        renderTasksPage(newPage);
-      }
-    }
-
-    // Render tasks in table
-    function renderTasks(tasks) {
-      const table = document.getElementById("tasksTable");
-      table.innerHTML = "";
-      tasks.forEach((task, idx) => {
-        const globalIndex = ((currentPage - 1) * perPage) + idx;
-        const checked = selectedTasks.has(globalIndex) ? "checked" : "";
-        const taskId = task.taskCode || task.id || "";
-        const user = task.username || task.user || "";
-        const name = (task.product && task.product.name) ? task.product.name : (task.name || "");
-        const status = task.status || "Pending";
-        const createdAt = task.completedAt
-          ? new Date(task.completedAt).toLocaleString()
-          : (task.startedAt ? new Date(task.startedAt).toLocaleString() : (task.createdAt ? new Date(task.createdAt).toLocaleString() : ""));
-        table.innerHTML += `
-          <tr>
-            <td><input type="checkbox" onclick="selectTask(${globalIndex}, this)" ${checked}></td>
-            <td>${taskId}</td>
-            <td>${user}</td>
-            <td>${name}</td>
-            <td>
-              <span class="status-badge ${status === 'Completed' ? 'status-active' : (status === 'Pending' ? 'status-danger' : 'status-suspended')}">
-                ${status}
-              </span>
-            </td>
-            <td>${createdAt}</td>
-            <td class="action-icons">
-              <button class="icon-btn" title="Edit" onclick="editTaskByGlobalIndex(${globalIndex})"><i class="fa fa-edit"></i></button>
-              <button class="icon-btn" title="Mark Complete" onclick="completeTaskByGlobalIndex(${globalIndex})"><i class="fa fa-check"></i></button>
-              <button class="icon-btn" title="Delete" onclick="deleteTaskByGlobalIndex(${globalIndex})"><i class="fa fa-trash"></i></button>
-            </td>
-          </tr>
-        `;
-      });
-      document.getElementById("bulkActions").style.display = selectedTasks.size > 0 ? "block" : "none";
-    }
-
-    // Select/deselect task for bulk actions (global indexing to account for pagination)
-    function selectTask(globalIndex, checkbox) {
-      if (checkbox.checked) selectedTasks.add(globalIndex);
-      else selectedTasks.delete(globalIndex);
-      document.getElementById("bulkActions").style.display = selectedTasks.size > 0 ? "block" : "none";
-    }
-    function toggleSelectAllTasks(master) {
-      selectedTasks = new Set();
-      if (master.checked) {
-        // select visible tasks only (on current view)
-        if (serverSupportsPaging) {
-          // make best-effort: select range on currentPage
-          // We don't have total mapping of global indexes if server supports paging, so store visible indexes as 0..N-1 in a separate set (use mapping)
-          // For simplicity, when serverSupportsPaging, we'll not support select-all across all pages; only select visible shown rows
-          const visibleCount = currentViewTasks.length;
-          const base = (currentPage - 1) * perPage;
-          for (let i = 0; i < visibleCount; i++) selectedTasks.add(base + i);
-        } else {
-          // client-side: select all items
-          for (let i = 0; i < allTasks.length; i++) selectedTasks.add(i);
-        }
-      }
-      // Re-render (so checkboxes reflect selection state)
-      if (serverSupportsPaging) {
-        renderTasks(currentViewTasks);
-      } else {
-        renderTasksPage(currentPage);
-      }
-    }
-
-    // Search uses client-side filter (if server supports it, page will be refreshed)
-    function searchTasks() {
-      const query = document.getElementById("searchInput").value.toLowerCase();
-      if (query === "") {
-        // reset to current page
-        if (serverSupportsPaging) {
-          fetchTasks(currentPage, perPage);
-        } else {
-          renderTasksPage(1);
-        }
+    function changePage(
+      page
+    ) {
+      if (
+        page < 1 ||
+        page > totalPages
+      ) {
         return;
       }
 
-      // Filter client-side from allTasks (if not loaded, fetch first)
-      if (!allTasks.length && !serverSupportsPaging) {
+      if (
+        serverSupportsPaging
+      ) {
+        fetchTasks(
+          page,
+          perPage
+        );
+      } else {
+        renderTasksPage(
+          page
+        );
+      }
+    }
+
+    function renderTasks(
+      tasks
+    ) {
+      const table =
+        document.getElementById(
+          "tasksTable"
+        );
+
+      table.innerHTML =
+        "";
+
+      tasks.forEach(
+        function (
+          task,
+          visibleIndex
+        ) {
+          const globalIndex =
+            serverSupportsPaging
+              ? (
+                  (currentPage -
+                    1) *
+                  perPage
+                ) +
+                visibleIndex
+              : (
+                  (currentPage -
+                    1) *
+                  perPage
+                ) +
+                visibleIndex;
+
+          const checked =
+            selectedTasks.has(
+              globalIndex
+            )
+              ? "checked"
+              : "";
+
+          const taskId =
+            task.taskCode ||
+            task.id ||
+            "";
+
+          const user =
+            task.username ||
+            task.user ||
+            "";
+
+          const name =
+            task.product &&
+            task.product.name
+              ? task.product.name
+              : task.name ||
+                "";
+
+          const status =
+            task.status ||
+            "Pending";
+
+          const createdAt =
+            task.completedAt
+              ? new Date(
+                  task.completedAt
+                ).toLocaleString()
+              : task.startedAt
+                ? new Date(
+                    task.startedAt
+                  ).toLocaleString()
+                : task.createdAt
+                  ? new Date(
+                      task.createdAt
+                    ).toLocaleString()
+                  : "";
+
+          let statusClass =
+            "status-pending";
+
+          if (
+            status ===
+            "Completed"
+          ) {
+            statusClass =
+              "status-active";
+          } else if (
+            status ===
+            "Pending"
+          ) {
+            statusClass =
+              "status-danger";
+          } else {
+            statusClass =
+              "status-suspended";
+          }
+
+          table.innerHTML +=
+            `
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    onclick="selectTask(${globalIndex}, this)"
+                    ${checked}
+                  />
+                </td>
+
+                <td>
+                  ${escapeHtml(
+                    String(
+                      taskId
+                    )
+                  )}
+                </td>
+
+                <td>
+                  ${escapeHtml(
+                    user
+                  )}
+                </td>
+
+                <td>
+                  ${escapeHtml(
+                    name
+                  )}
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge ${statusClass}"
+                  >
+                    ${escapeHtml(
+                      status
+                    )}
+                  </span>
+                </td>
+
+                <td>
+                  ${escapeHtml(
+                    createdAt
+                  )}
+                </td>
+
+                <td class="action-icons">
+                  <button
+                    class="icon-btn"
+                    title="Edit"
+                    type="button"
+                    onclick="editTaskByGlobalIndex(${globalIndex})"
+                  >
+                    <i class="fa fa-edit"></i>
+                  </button>
+
+                  <button
+                    class="icon-btn complete"
+                    title="Mark Complete"
+                    type="button"
+                    onclick="completeTaskByGlobalIndex(${globalIndex})"
+                  >
+                    <i class="fa fa-check"></i>
+                  </button>
+
+                  <button
+                    class="icon-btn delete"
+                    title="Delete"
+                    type="button"
+                    onclick="deleteTaskByGlobalIndex(${globalIndex})"
+                  >
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+        }
+      );
+
+      document
+        .getElementById(
+          "bulkActions"
+        )
+        .style.display =
+        selectedTasks.size > 0
+          ? "flex"
+          : "none";
+    }
+
+    function selectTask(
+      globalIndex,
+      checkbox
+    ) {
+      if (
+        checkbox.checked
+      ) {
+        selectedTasks.add(
+          globalIndex
+        );
+      } else {
+        selectedTasks.delete(
+          globalIndex
+        );
+      }
+
+      document
+        .getElementById(
+          "bulkActions"
+        )
+        .style.display =
+        selectedTasks.size > 0
+          ? "flex"
+          : "none";
+    }
+
+    function toggleSelectAllTasks(
+      master
+    ) {
+      selectedTasks =
+        new Set();
+
+      if (
+        master.checked
+      ) {
+        if (
+          serverSupportsPaging
+        ) {
+          const visibleCount =
+            currentViewTasks.length;
+
+          const base =
+            (
+              currentPage -
+              1
+            ) *
+            perPage;
+
+          for (
+            let index =
+              0;
+            index <
+            visibleCount;
+            index++
+          ) {
+            selectedTasks.add(
+              base +
+                index
+            );
+          }
+        } else {
+          for (
+            let index =
+              0;
+            index <
+            allTasks.length;
+            index++
+          ) {
+            selectedTasks.add(
+              index
+            );
+          }
+        }
+      }
+
+      if (
+        serverSupportsPaging
+      ) {
+        renderTasks(
+          currentViewTasks
+        );
+      } else {
+        renderTasksPage(
+          currentPage
+        );
+      }
+    }
+
+    function searchTasks() {
+      const query =
+        document
+          .getElementById(
+            "searchInput"
+          )
+          .value
+          .trim()
+          .toLowerCase();
+
+      if (
+        !query
+      ) {
+        if (
+          serverSupportsPaging
+        ) {
+          fetchTasks(
+            currentPage,
+            perPage
+          );
+        } else {
+          renderTasksPage(
+            1
+          );
+        }
+
+        return;
+      }
+
+      if (
+        !allTasks.length &&
+        !serverSupportsPaging
+      ) {
         fetchTasks();
         return;
       }
 
-      // Filter and display first page of matching results
-      const filtered = (serverSupportsPaging ? currentViewTasks : allTasks).filter(task =>
-        ((task.username || task.user || "").toLowerCase().includes(query)) ||
-        ((task.product && task.product.name ? task.product.name : (task.name || "")).toLowerCase().includes(query)) ||
-        ((task.status || "").toLowerCase().includes(query))
+      const source =
+        serverSupportsPaging
+          ? currentViewTasks
+          : allTasks;
+
+      const filtered =
+        source.filter(
+          function (
+            task
+          ) {
+            const user =
+              (
+                task.username ||
+                task.user ||
+                ""
+              ).toLowerCase();
+
+            const name =
+              (
+                task.product &&
+                task.product.name
+                  ? task.product.name
+                  : task.name ||
+                    ""
+              ).toLowerCase();
+
+            const status =
+              (
+                task.status ||
+                ""
+              ).toLowerCase();
+
+            return (
+              user.includes(
+                query
+              ) ||
+              name.includes(
+                query
+              ) ||
+              status.includes(
+                query
+              )
+            );
+          }
+        );
+
+      currentViewTasks =
+        sortTasksDesc(
+          filtered
+        );
+
+      renderTasks(
+        currentViewTasks
       );
-      // sort newest-first
-      const sorted = sortTasksDesc(filtered.slice());
-      // show results (no pagination for search results)
-      currentViewTasks = sorted;
-      renderTasks(sorted);
-      document.getElementById('paginationControls').style.display = 'none';
+
+      document
+        .getElementById(
+          "paginationControls"
+        )
+        .style.display =
+        "none";
     }
 
-    // Mapping helpers for operations that need original task object when paginated
-    function getTaskByGlobalIndex(globalIndex) {
-      if (!serverSupportsPaging) {
-        return allTasks[globalIndex];
-      } else {
-        // server supports paging; we have currentViewTasks and a base offset
-        const base = (currentPage - 1) * perPage;
-        const visibleIndex = globalIndex - base;
-        return currentViewTasks[visibleIndex];
+    function getTaskByGlobalIndex(
+      globalIndex
+    ) {
+      if (
+        !serverSupportsPaging
+      ) {
+        return allTasks[
+          globalIndex
+        ];
       }
+
+      const base =
+        (
+          currentPage -
+          1
+        ) *
+        perPage;
+
+      return currentViewTasks[
+        globalIndex -
+        base
+      ];
     }
 
-    // Add/Edit Task
+    function openModal(
+      id
+    ) {
+      const modal =
+        document.getElementById(
+          id
+        );
+
+      if (
+        !modal
+      ) {
+        return;
+      }
+
+      modal.classList.add(
+        "show"
+      );
+
+      modal.setAttribute(
+        "aria-hidden",
+        "false"
+      );
+    }
+
+    function closeModal(
+      id
+    ) {
+      const modal =
+        document.getElementById(
+          id
+        );
+
+      if (
+        !modal
+      ) {
+        return;
+      }
+
+      modal.classList.remove(
+        "show"
+      );
+
+      modal.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+    }
+
     function showAddTaskModal() {
-      editingTaskIndex = null;
-      document.getElementById("taskModalTitle").textContent = "Add Task";
-      document.getElementById("taskForm").reset();
-      document.getElementById("taskModal").style.display = "block";
+      editingTaskIndex =
+        null;
+
+      document
+        .getElementById(
+          "taskModalTitle"
+        )
+        .textContent =
+        "Add Task";
+
+      document
+        .getElementById(
+          "taskForm"
+        )
+        .reset();
+
+      openModal(
+        "taskModal"
+      );
     }
+
     function closeTaskModal() {
-      document.getElementById("taskModal").style.display = "none";
+      closeModal(
+        "taskModal"
+      );
     }
 
-    document.getElementById("taskForm").onsubmit = async function(e) {
-      e.preventDefault();
-      const user = document.getElementById("modalUser").value.trim();
-      const name = document.getElementById("modalTaskName").value.trim();
-      const status = document.getElementById("modalStatus").value;
+    document
+      .getElementById(
+        "taskForm"
+      )
+      .addEventListener(
+        "submit",
+        async function (
+          event
+        ) {
+          event.preventDefault();
 
-      if (editingTaskIndex !== null) {
-        // Edit
-        const task = getTaskByGlobalIndex(editingTaskIndex);
-        await fetch(`/admin/tasks/${encodeURIComponent(task.taskCode || task.id)}`, {
-          method: 'PUT',
-          headers: {
-            "Content-Type": "application/json",
-            "x-admin-token": localStorage.getItem('adminToken')
-          },
-          body: JSON.stringify({ user, name, status })
-        });
-        showToast("Task updated!");
-      } else {
-        // Add
-        await fetch('/admin/tasks', {
-          method: 'POST',
-          headers: {
-            "Content-Type": "application/json",
-            "x-admin-token": localStorage.getItem('adminToken')
-          },
-          body: JSON.stringify({ user, name, status })
-        });
-        showToast("Task added!");
+          const user =
+            document
+              .getElementById(
+                "modalUser"
+              )
+              .value
+              .trim();
+
+          const name =
+            document
+              .getElementById(
+                "modalTaskName"
+              )
+              .value
+              .trim();
+
+          const status =
+            document
+              .getElementById(
+                "modalStatus"
+              )
+              .value;
+
+          try {
+            if (
+              editingTaskIndex !==
+              null
+            ) {
+              const task =
+                getTaskByGlobalIndex(
+                  editingTaskIndex
+                );
+
+              if (
+                !task
+              ) {
+                throw new Error(
+                  "Task not found"
+                );
+              }
+
+              const response =
+                await fetch(
+                  "/admin/tasks/" +
+                    encodeURIComponent(
+                      task.taskCode ||
+                      task.id
+                    ),
+                  {
+                    method:
+                      "PUT",
+                    headers: {
+                      "Content-Type":
+                        "application/json",
+                      "x-admin-token":
+                        localStorage.getItem(
+                          "adminToken"
+                        )
+                    },
+                    body:
+                      JSON.stringify({
+                        user,
+                        name,
+                        status
+                      })
+                  }
+                );
+
+              if (
+                !response.ok
+              ) {
+                throw new Error(
+                  "Failed"
+                );
+              }
+
+              showToast(
+                "Task updated."
+              );
+            } else {
+              const response =
+                await fetch(
+                  "/admin/tasks",
+                  {
+                    method:
+                      "POST",
+                    headers: {
+                      "Content-Type":
+                        "application/json",
+                      "x-admin-token":
+                        localStorage.getItem(
+                          "adminToken"
+                        )
+                    },
+                    body:
+                      JSON.stringify({
+                        user,
+                        name,
+                        status
+                      })
+                  }
+                );
+
+              if (
+                !response.ok
+              ) {
+                throw new Error(
+                  "Failed"
+                );
+              }
+
+              showToast(
+                "Task added."
+              );
+            }
+
+            closeTaskModal();
+            fetchTasks(
+              currentPage,
+              perPage
+            );
+          } catch (error) {
+            showToast(
+              "Unable to save task."
+            );
+          }
+        }
+      );
+
+    function editTaskByGlobalIndex(
+      globalIndex
+    ) {
+      editingTaskIndex =
+        globalIndex;
+
+      const task =
+        getTaskByGlobalIndex(
+          globalIndex
+        );
+
+      if (
+        !task
+      ) {
+        return;
       }
-      closeTaskModal();
-      fetchTasks(currentPage, perPage);
-    };
 
-    function editTaskByGlobalIndex(globalIndex) {
-      editingTaskIndex = globalIndex;
-      const task = getTaskByGlobalIndex(globalIndex);
-      if (!task) return;
-      document.getElementById("taskModalTitle").textContent = "Edit Task";
-      document.getElementById("modalUser").value = task.username || task.user || "";
-      document.getElementById("modalTaskName").value = (task.product && task.product.name) ? task.product.name : (task.name || "");
-      document.getElementById("modalStatus").value = task.status || "Pending";
-      document.getElementById("taskModal").style.display = "block";
+      document
+        .getElementById(
+          "taskModalTitle"
+        )
+        .textContent =
+        "Edit Task";
+
+      document
+        .getElementById(
+          "modalUser"
+        )
+        .value =
+        task.username ||
+        task.user ||
+        "";
+
+      document
+        .getElementById(
+          "modalTaskName"
+        )
+        .value =
+        task.product &&
+        task.product.name
+          ? task.product.name
+          : task.name ||
+            "";
+
+      document
+        .getElementById(
+          "modalStatus"
+        )
+        .value =
+        task.status ||
+        "Pending";
+
+      openModal(
+        "taskModal"
+      );
     }
 
-    async function completeTaskByGlobalIndex(globalIndex) {
-      const task = getTaskByGlobalIndex(globalIndex);
-      if (!task) return;
-      await fetch(`/admin/tasks/${encodeURIComponent(task.taskCode || task.id)}/complete`, {
-        method: 'PATCH',
-        headers: { "x-admin-token": localStorage.getItem('adminToken') }
-      });
-      showToast("Task marked as completed.");
-      fetchTasks(currentPage, perPage);
-    }
+    async function completeTaskByGlobalIndex(
+      globalIndex
+    ) {
+      const task =
+        getTaskByGlobalIndex(
+          globalIndex
+        );
 
-    async function deleteTaskByGlobalIndex(globalIndex) {
-      const task = getTaskByGlobalIndex(globalIndex);
-      if (!task) return;
-      if (confirm("Are you sure you want to delete this task?")) {
-        await fetch(`/admin/tasks/${encodeURIComponent(task.taskCode || task.id)}`, {
-          method: 'DELETE',
-          headers: { "x-admin-token": localStorage.getItem('adminToken') }
-        });
-        showToast("Task deleted.");
-        fetchTasks(currentPage, perPage);
+      if (
+        !task
+      ) {
+        return;
+      }
+
+      try {
+        const response =
+          await fetch(
+            "/admin/tasks/" +
+              encodeURIComponent(
+                task.taskCode ||
+                task.id
+              ) +
+              "/complete",
+            {
+              method:
+                "PATCH",
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            "Failed"
+          );
+        }
+
+        showToast(
+          "Task marked completed."
+        );
+
+        fetchTasks(
+          currentPage,
+          perPage
+        );
+      } catch (error) {
+        showToast(
+          "Unable to complete task."
+        );
       }
     }
 
-    // Admin bulk actions operate on selected global indexes
+    async function deleteTaskByGlobalIndex(
+      globalIndex
+    ) {
+      const task =
+        getTaskByGlobalIndex(
+          globalIndex
+        );
+
+      if (
+        !task
+      ) {
+        return;
+      }
+
+      if (
+        !confirm(
+          "Are you sure you want to delete this task?"
+        )
+      ) {
+        return;
+      }
+
+      try {
+        const response =
+          await fetch(
+            "/admin/tasks/" +
+              encodeURIComponent(
+                task.taskCode ||
+                task.id
+              ),
+            {
+              method:
+                "DELETE",
+              headers: {
+                "x-admin-token":
+                  localStorage.getItem(
+                    "adminToken"
+                  )
+              }
+            }
+          );
+
+        if (
+          !response.ok
+        ) {
+          throw new Error(
+            "Failed"
+          );
+        }
+
+        showToast(
+          "Task deleted."
+        );
+
+        fetchTasks(
+          currentPage,
+          perPage
+        );
+      } catch (error) {
+        showToast(
+          "Unable to delete task."
+        );
+      }
+    }
+
     async function bulkCompleteTasks() {
-      for (let globalIndex of Array.from(selectedTasks)) {
-        const task = getTaskByGlobalIndex(globalIndex);
-        if (!task) continue;
-        await fetch(`/admin/tasks/${encodeURIComponent(task.taskCode || task.id)}/complete`, {
-          method: 'PATCH',
-          headers: { "x-admin-token": localStorage.getItem('adminToken') }
-        });
+      let failed =
+        0;
+
+      for (
+        const globalIndex of
+        Array.from(
+          selectedTasks
+        )
+      ) {
+        const task =
+          getTaskByGlobalIndex(
+            globalIndex
+          );
+
+        if (
+          !task
+        ) {
+          continue;
+        }
+
+        try {
+          const response =
+            await fetch(
+              "/admin/tasks/" +
+                encodeURIComponent(
+                  task.taskCode ||
+                  task.id
+                ) +
+                "/complete",
+              {
+                method:
+                  "PATCH",
+                headers: {
+                  "x-admin-token":
+                    localStorage.getItem(
+                      "adminToken"
+                    )
+                }
+              }
+            );
+
+          if (
+            !response.ok
+          ) {
+            failed++;
+          }
+        } catch (error) {
+          failed++;
+        }
       }
-      showToast("Selected tasks marked as completed.");
+
       selectedTasks.clear();
-      fetchTasks(currentPage, perPage);
+
+      showToast(
+        failed
+          ? "Some tasks could not be completed."
+          : "Selected tasks marked completed."
+      );
+
+      fetchTasks(
+        currentPage,
+        perPage
+      );
     }
+
     async function bulkDeleteTasks() {
-      if (!confirm("Are you sure you want to delete selected tasks?")) return;
-      for (let globalIndex of Array.from(selectedTasks)) {
-        const task = getTaskByGlobalIndex(globalIndex);
-        if (!task) continue;
-        await fetch(`/admin/tasks/${encodeURIComponent(task.taskCode || task.id)}`, {
-          method: 'DELETE',
-          headers: { "x-admin-token": localStorage.getItem('adminToken') }
-        });
+      if (
+        !confirm(
+          "Are you sure you want to delete selected tasks?"
+        )
+      ) {
+        return;
       }
+
+      let failed =
+        0;
+
+      for (
+        const globalIndex of
+        Array.from(
+          selectedTasks
+        )
+      ) {
+        const task =
+          getTaskByGlobalIndex(
+            globalIndex
+          );
+
+        if (
+          !task
+        ) {
+          continue;
+        }
+
+        try {
+          const response =
+            await fetch(
+              "/admin/tasks/" +
+                encodeURIComponent(
+                  task.taskCode ||
+                  task.id
+                ),
+              {
+                method:
+                  "DELETE",
+                headers: {
+                  "x-admin-token":
+                    localStorage.getItem(
+                      "adminToken"
+                    )
+                }
+              }
+            );
+
+          if (
+            !response.ok
+          ) {
+            failed++;
+          }
+        } catch (error) {
+          failed++;
+        }
+      }
+
       selectedTasks.clear();
-      showToast("Selected tasks deleted.");
-      fetchTasks(currentPage, perPage);
+
+      showToast(
+        failed
+          ? "Some tasks could not be deleted."
+          : "Selected tasks deleted."
+      );
+
+      fetchTasks(
+        currentPage,
+        perPage
+      );
     }
 
-    // Export tasks to CSV (latest first)
     function exportTasksCSV() {
-      const source = serverSupportsPaging ? currentViewTasks : allTasks;
-      const arr = source.length ? sortTasksDesc(source.slice()) : [];
-      const csv = [
-        ["Task ID", "User", "Task Name", "Status", "Created At"],
-        ...arr.map(t => [
-          t.taskCode || t.id || "",
-          t.username || t.user || "",
-          (t.product && t.product.name) ? t.product.name : (t.name || ""),
-          t.status || "",
-          t.completedAt ? new Date(t.completedAt).toLocaleString() : (t.startedAt ? new Date(t.startedAt).toLocaleString() : (t.createdAt ? new Date(t.createdAt).toLocaleString() : ""))
-        ])
-      ].map(row => row.map(String).map(s=>`"${s.replace(/"/g,'""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "tasks.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Exported to CSV!");
+      const source =
+        serverSupportsPaging
+          ? currentViewTasks
+          : allTasks;
+
+      const tasks =
+        sortTasksDesc(
+          source.slice()
+        );
+
+      const rows =
+        [
+          [
+            "Task ID",
+            "User",
+            "Task Name",
+            "Status",
+            "Created At"
+          ],
+          ...tasks.map(
+            function (
+              task
+            ) {
+              return [
+                task.taskCode ||
+                  task.id ||
+                  "",
+
+                task.username ||
+                  task.user ||
+                  "",
+
+                task.product &&
+                task.product.name
+                  ? task.product.name
+                  : task.name ||
+                    "",
+
+                task.status ||
+                  "",
+
+                task.completedAt
+                  ? new Date(
+                      task.completedAt
+                    ).toLocaleString()
+                  : task.startedAt
+                    ? new Date(
+                        task.startedAt
+                      ).toLocaleString()
+                    : task.createdAt
+                      ? new Date(
+                          task.createdAt
+                        ).toLocaleString()
+                      : ""
+              ];
+            }
+          )
+        ];
+
+      const csv =
+        rows
+          .map(function (
+            row
+          ) {
+            return row
+              .map(function (
+                value
+              ) {
+                return (
+                  '"' +
+                  String(
+                    value
+                  ).replace(
+                    /"/g,
+                    '""'
+                  ) +
+                  '"'
+                );
+              })
+              .join(",");
+          })
+          .join("\n");
+
+      const blob =
+        new Blob(
+          [csv],
+          {
+            type:
+              "text/csv"
+          }
+        );
+
+      const url =
+        URL.createObjectURL(
+          blob
+        );
+
+      const link =
+        document.createElement(
+          "a"
+        );
+
+      link.href =
+        url;
+
+      link.download =
+        "tasks.csv";
+
+      link.click();
+
+      URL.revokeObjectURL(
+        url
+      );
+
+      showToast(
+        "Exported to CSV."
+      );
     }
 
-    // Toast and logout helpers
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.className = "toast show";
-      setTimeout(() => { toast.className = "toast"; }, 3000);
+    function showToast(
+      message
+    ) {
+      const toast =
+        document.getElementById(
+          "toast"
+        );
+
+      toast.textContent =
+        message;
+
+      toast.className =
+        "toast show";
+
+      setTimeout(
+        function () {
+          toast.className =
+            "toast";
+        },
+        3000
+      );
     }
+
     function logout() {
-      localStorage.removeItem("adminToken");
-      window.location.href = "/admin-panel/login.html";
+      localStorage.removeItem(
+        "adminToken"
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
 
-    // Modal close on outside click
-    window.onclick = function(event) {
-      if (event.target.classList.contains('modal')) {
-        event.target.style.display = "none";
+    function applyTheme() {
+      const saved =
+        localStorage.getItem(
+          "adminDarkMode"
+        );
+
+      const dark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : window.matchMedia &&
+              window.matchMedia(
+                "(prefers-color-scheme: dark)"
+              ).matches;
+
+      document.documentElement.classList.toggle(
+        "dark",
+        dark
+      );
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+    }
+
+    window.addEventListener(
+      "message",
+      function (
+        event
+      ) {
+        if (
+          event.data &&
+          event.data.type ===
+            "setDarkMode"
+        ) {
+          localStorage.setItem(
+            "adminDarkMode",
+            event.data.enable
+              ? "true"
+              : "false"
+          );
+
+          applyTheme();
+        }
       }
-    }
+    );
 
-    // Initial load: try server-side paging else fetch all
-    fetchTasks(1, perPage);
+    window.addEventListener(
+      "storage",
+      function (
+        event
+      ) {
+        if (
+          event.key ===
+          "adminDarkMode"
+        ) {
+          applyTheme();
+        }
+      }
+    );
+
+    window.addEventListener(
+      "click",
+      function (
+        event
+      ) {
+        document
+          .querySelectorAll(
+            ".modal.show"
+          )
+          .forEach(
+            function (
+              modal
+            ) {
+              if (
+                event.target ===
+                modal
+              ) {
+                closeModal(
+                  modal.id
+                );
+              }
+            }
+          );
+      }
+    );
+
+    applyTheme();
+    fetchTasks(
+      1,
+      perPage
+    );
   </script>
-<script>
-window.addEventListener("message", function(event) {
-  if (event.data && event.data.type === "setDarkMode") {
-    if (event.data.enable) {
-      document.body.classList.add("dark");
-      document.documentElement.classList.add("dark");
-    } else {
-      document.body.classList.remove("dark");
-      document.documentElement.classList.remove("dark");
-    }
-  }
-});
-// On load, also check localStorage (for direct navigation)
-if (localStorage.getItem("adminDarkMode") === "true") {
-  document.body.classList.add("dark");
-  document.documentElement.classList.add("dark");
-}
-</script>
 </body>
 </html>
