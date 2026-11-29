@@ -2,76 +2,361 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Admin - System Settings</title>
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <title>System Settings · Digital-Blitz</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
   <style>
+    :root {
+      --page-bg: #f3f6f8;
+      --panel-bg: #ffffff;
+      --panel-soft: #f8fafb;
+      --text: #17232e;
+      --muted: #697786;
+      --line: #dde5ea;
+      --primary: #13785c;
+      --primary-hover: #0f624a;
+      --primary-soft: #e8f3ef;
+      --danger: #c83d32;
+      --danger-soft: #fcedeb;
+      --success: #13785c;
+      --shadow: 0 12px 36px rgba(24, 42, 54, 0.08);
+    }
+
+    html.dark,
+    body.dark {
+      --page-bg: #0f1720;
+      --panel-bg: #18232d;
+      --panel-soft: #111c26;
+      --text: #edf3f6;
+      --muted: #9daaba;
+      --line: #293947;
+      --primary: #55d0a6;
+      --primary-hover: #70ddb8;
+      --primary-soft: rgba(85, 208, 166, 0.12);
+      --danger: #ff9187;
+      --danger-soft: rgba(255, 145, 135, 0.12);
+      --success: #78ddb7;
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--page-bg);
+      font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(19, 120, 92, 0.16);
+      outline-offset: 2px;
+    }
+
+    .main-content {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .dashboard-container {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .admin-section {
+      display: flex;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      min-height: 72px;
+      flex: 0 0 72px;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    #serverMessage {
+      display: none;
+    }
+
     .settings-form {
-      max-width: 420px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 2rem;
-      border-radius: 8px;
-      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      display: grid;
+      min-height: 0;
+      flex: 1 1 auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      overflow-y: auto;
+      padding: 20px;
+      overscroll-behavior: contain;
     }
-    .settings-form label {
-      font-weight: 500;
-      margin-top: 12px;
-      margin-bottom: 4px;
-      display: block;
-    }
-    .settings-form input, .settings-form select, .settings-form textarea {
-      width: 100%;
-      padding: 8px;
-      border-radius: 4px;
-      border: 1px solid #bbb;
-      margin-bottom: 16px;
-    }
-    .settings-form .save-btn {
-      width: 100%;
-    }
-    .settings-group {
-      margin-bottom: 2rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid #eee;
-    }
+
     .settings-warning {
-      color: #e86128;
-      font-size: 0.96em;
-      margin-bottom: 1rem;
+      grid-column: 1 / -1;
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      padding: 10px 12px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid rgba(200, 61, 50, 0.12);
+      border-radius: 9px;
+      font-size: 13px;
     }
-    #toast.toast {
+
+    .settings-group {
+      display: flex;
+      min-width: 0;
+      align-self: start;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 16px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .settings-group-title {
+      margin: 0 0 2px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .settings-field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .settings-form label {
+      display: block;
+      margin: 0;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .settings-form input[type="text"],
+    .settings-form input[type="number"],
+    .settings-form input[type="time"],
+    .settings-form textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .settings-form textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .settings-form input:focus,
+    .settings-form textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .check-row {
+      display: flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .check-row label {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .settings-help {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .settings-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      padding: 2px 0 4px;
+    }
+
+    .save-btn {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 18px;
+      color: #ffffff;
+      background: var(--primary);
+      border: 0;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 650;
+      transition: 180ms ease;
+    }
+
+    .save-btn:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 7px 18px rgba(19, 120, 92, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.68;
+      cursor: wait;
+      transform: none;
+    }
+
+    #toast {
       visibility: hidden;
-      min-width: 180px;
-      background-color: #1767c6;
-      color: #fff;
-      text-align: center;
-      border-radius: 7px;
-      padding: 10px;
       position: fixed;
       z-index: 9999;
       left: 50%;
-      bottom: 36px;
-      font-size: 15px;
-      transform: translateX(-50%);
+      bottom: 28px;
+      min-width: 180px;
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
       opacity: 0;
-      transition: opacity 0.2s, visibility 0.2s;
+      color: #ffffff;
+      background: #17232e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      font-size: 13px;
+      text-align: center;
+      transform: translate(-50%, 8px);
+      transition: 180ms ease;
     }
+
     #toast.show {
       visibility: visible;
       opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #lastAction {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .settings-form {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-warning,
+      .settings-actions {
+        grid-column: 1;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-container {
+        padding: 12px;
+      }
+
+      .section-header {
+        min-height: 62px;
+        flex: 0 0 62px;
+        padding: 12px 14px;
+      }
+
+      .settings-form {
+        padding: 12px;
+      }
+
+      .settings-actions,
+      .save-btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
+
 <body>
   <script>
-    // Basic gate: require an admin token in localStorage before allowing use of this page.
-    // Admin routes expect header name 'x-admin-token' (lowercase will be normalized by browsers/servers).
-    const token = localStorage.getItem("adminToken");
+    const token =
+      localStorage.getItem("adminToken");
+
     if (!token) {
-      alert("Access denied. Please login.");
-      window.location.href = "/admin-panel/login.html";
+      alert(
+        "Access denied. Please login."
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
   </script>
 
@@ -82,146 +367,394 @@
           <h2>System Settings</h2>
         </div>
 
-        <div id="serverMessage" style="margin-bottom:10px;"></div>
+        <div id="serverMessage"></div>
 
-        <form id="settingsForm" class="settings-form" autocomplete="off">
-
+        <form
+          id="settingsForm"
+          class="settings-form"
+          autocomplete="off"
+        >
           <div class="settings-warning">
             <i class="fa fa-exclamation-triangle"></i>
-            Changes here affect all users and the platform. Proceed with caution!
+            Changes affect all users and the platform. Proceed with caution.
           </div>
 
           <div class="settings-group">
-            <label for="siteName">Site Name</label>
-            <input type="text" id="siteName" name="siteName" placeholder="Platform Name" required />
+            <h3 class="settings-group-title">
+              General
+            </h3>
 
-            <label for="currency">Currency</label>
-            <input type="text" id="currency" name="currency" placeholder="USD, EUR, etc." required maxlength="5" />
+            <div class="settings-field">
+              <label for="siteName">Site Name</label>
+              <input
+                type="text"
+                id="siteName"
+                name="siteName"
+                placeholder="Platform name"
+                required
+              />
+            </div>
 
-            <label for="defaultVip">Default VIP Level</label>
-            <input type="number" id="defaultVip" name="defaultVip" min="1" max="10" step="1" required />
+            <div class="settings-field">
+              <label for="currency">Currency</label>
+              <input
+                type="text"
+                id="currency"
+                name="currency"
+                placeholder="USD"
+                required
+                maxlength="5"
+              />
+            </div>
 
-            <label for="inviteBonus">Invite Bonus</label>
-            <input type="number" id="inviteBonus" name="inviteBonus" min="0" step="0.01" placeholder="e.g. 5.00" />
+            <div class="settings-field">
+              <label for="defaultVip">Default VIP Level</label>
+              <input
+                type="number"
+                id="defaultVip"
+                name="defaultVip"
+                min="1"
+                max="10"
+                step="1"
+                required
+              />
+            </div>
 
-            <label for="telegramGroup">Telegram Group Link</label>
-            <input type="text" id="telegramGroup" name="telegramGroup" placeholder="https://t.me/group" />
-          </div>
+            <div class="settings-field">
+              <label for="inviteBonus">Invite Bonus</label>
+              <input
+                type="number"
+                id="inviteBonus"
+                name="inviteBonus"
+                min="0"
+                step="0.01"
+                placeholder="5.00"
+              />
+            </div>
 
-          <div class="settings-group">
-            <label for="homepageNotice">Homepage Notice (HTML allowed)</label>
-            <textarea id="homepageNotice" name="homepageNotice" rows="2"></textarea>
-
-            <label for="depositInstructions">Deposit Instructions</label>
-            <textarea id="depositInstructions" name="depositInstructions" rows="2"></textarea>
-
-            <label for="withdrawInstructions">Withdraw Instructions</label>
-            <textarea id="withdrawInstructions" name="withdrawInstructions" rows="2"></textarea>
-          </div>
-
-          <div class="settings-group">
-            <label for="minWithdraw">Minimum Withdrawal ($)</label>
-            <input type="number" id="minWithdraw" name="minWithdraw" step="0.01" min="0" required />
-
-            <label for="maxWithdraw">Maximum Withdrawal ($)</label>
-            <input type="number" id="maxWithdraw" name="maxWithdraw" step="0.01" min="0" required />
-
-            <label for="withdrawFeePercent">Withdrawal Fee (%)</label>
-            <input type="number" id="withdrawFeePercent" name="withdrawFeePercent" step="0.01" min="0" max="100" required />
-
-            <label for="minDeposit">Minimum Deposit ($)</label>
-            <input type="number" id="minDeposit" name="minDeposit" step="0.01" min="0" />
-
-            <label for="maxDeposit">Maximum Deposit ($)</label>
-            <input type="number" id="maxDeposit" name="maxDeposit" step="0.01" min="0" />
-
-            <label for="dailyTaskSet">Daily Task Set Size</label>
-            <input type="number" id="dailyTaskSet" name="dailyTaskSet" min="0" step="1" />
-          </div>
-
-          <div class="settings-group">
-            <label>
-              <input type="checkbox" id="maintenance" name="maintenance" />
-              Enable Maintenance (Legacy)
-            </label>
-            <label>
-              <input type="checkbox" id="maintenanceMode" name="maintenanceMode" />
-              Enable Maintenance Mode
-            </label>
-          </div>
-
-          <div class="settings-group">
-            <label for="whatsappLink">WhatsApp Link</label>
-            <input type="text" id="whatsappLink" name="whatsappLink" placeholder="https://wa.me/..." />
-
-            <label for="telegramLink">Telegram Link</label>
-            <input type="text" id="telegramLink" name="telegramLink" placeholder="https://t.me/..." />
-          </div>
-
-          <div class="settings-group">
-            <label>
-              <input type="checkbox" id="activityLockEnabled" name="activityLockEnabled" />
-              Lock All User Activities
-            </label>
-
-            <label for="lockedUsers">Locked Users (comma separated usernames)</label>
-            <input type="text" id="lockedUsers" name="lockedUsers" placeholder="user1,user2" />
-
-            <div style="color:#d33;font-size:0.95em;">
-              If enabled, all user actions are blocked. You can also lock specific users only.
+            <div class="settings-field">
+              <label for="telegramGroup">Telegram Group Link</label>
+              <input
+                type="text"
+                id="telegramGroup"
+                name="telegramGroup"
+                placeholder="https://t.me/group"
+              />
             </div>
           </div>
 
           <div class="settings-group">
-            <h3 style="margin-bottom:10px;">Platform Closing Controls</h3>
+            <h3 class="settings-group-title">
+              Notices &amp; Instructions
+            </h3>
 
-            <label>
-              <input type="checkbox" id="platformClosed" />
-              Close Platform (Block Tasks & Withdrawals)
-            </label>
+            <div class="settings-field">
+              <label for="homepageNotice">Homepage Notice</label>
+              <textarea
+                id="homepageNotice"
+                name="homepageNotice"
+                rows="3"
+              ></textarea>
+            </div>
 
-            <label for="autoOpenTime">Auto Open Time (UK Time)</label>
-            <input type="time" id="autoOpenTime" />
+            <div class="settings-field">
+              <label for="depositInstructions">Deposit Instructions</label>
+              <textarea
+                id="depositInstructions"
+                name="depositInstructions"
+                rows="3"
+              ></textarea>
+            </div>
 
-            <label for="allowList">Allow List Usernames (comma separated)</label>
-            <input type="text" id="allowList" placeholder="user1,user2" />
+            <div class="settings-field">
+              <label for="withdrawInstructions">Withdraw Instructions</label>
+              <textarea
+                id="withdrawInstructions"
+                name="withdrawInstructions"
+                rows="3"
+              ></textarea>
+            </div>
           </div>
 
-          <button type="submit" class="save-btn add-btn">
-            <i class="fa fa-save"></i> Save Settings
-          </button>
+          <div class="settings-group">
+            <h3 class="settings-group-title">
+              Financial Limits
+            </h3>
 
+            <div class="settings-field">
+              <label for="minWithdraw">Minimum Withdrawal</label>
+              <input
+                type="number"
+                id="minWithdraw"
+                name="minWithdraw"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+
+            <div class="settings-field">
+              <label for="maxWithdraw">Maximum Withdrawal</label>
+              <input
+                type="number"
+                id="maxWithdraw"
+                name="maxWithdraw"
+                step="0.01"
+                min="0"
+                required
+              />
+            </div>
+
+            <div class="settings-field">
+              <label for="withdrawFeePercent">Withdrawal Fee (%)</label>
+              <input
+                type="number"
+                id="withdrawFeePercent"
+                name="withdrawFeePercent"
+                step="0.01"
+                min="0"
+                max="100"
+                required
+              />
+            </div>
+
+            <div class="settings-field">
+              <label for="minDeposit">Minimum Deposit</label>
+              <input
+                type="number"
+                id="minDeposit"
+                name="minDeposit"
+                step="0.01"
+                min="0"
+              />
+            </div>
+
+            <div class="settings-field">
+              <label for="maxDeposit">Maximum Deposit</label>
+              <input
+                type="number"
+                id="maxDeposit"
+                name="maxDeposit"
+                step="0.01"
+                min="0"
+              />
+            </div>
+
+            <div class="settings-field">
+              <label for="dailyTaskSet">Daily Task Set Size</label>
+              <input
+                type="number"
+                id="dailyTaskSet"
+                name="dailyTaskSet"
+                min="0"
+                step="1"
+              />
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group-title">
+              Maintenance &amp; Access
+            </h3>
+
+            <div class="check-row">
+              <label for="maintenance">
+                <input
+                  type="checkbox"
+                  id="maintenance"
+                  name="maintenance"
+                />
+                Legacy maintenance mode
+              </label>
+            </div>
+
+            <div class="check-row">
+              <label for="maintenanceMode">
+                <input
+                  type="checkbox"
+                  id="maintenanceMode"
+                  name="maintenanceMode"
+                />
+                Enable maintenance mode
+              </label>
+            </div>
+
+            <div class="check-row">
+              <label for="activityLockEnabled">
+                <input
+                  type="checkbox"
+                  id="activityLockEnabled"
+                  name="activityLockEnabled"
+                />
+                Lock all user activities
+              </label>
+            </div>
+
+            <div class="settings-field">
+              <label for="lockedUsers">
+                Locked Users
+              </label>
+              <input
+                type="text"
+                id="lockedUsers"
+                name="lockedUsers"
+                placeholder="user1, user2"
+              />
+            </div>
+
+            <div class="settings-help">
+              When enabled, all user actions are blocked. A username allow list can be used to keep selected accounts active.
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group-title">
+              Links &amp; Support
+            </h3>
+
+            <div class="settings-field">
+              <label for="whatsappLink">WhatsApp Link</label>
+              <input
+                type="text"
+                id="whatsappLink"
+                name="whatsappLink"
+                placeholder="https://wa.me/"
+              />
+            </div>
+
+            <div class="settings-field">
+              <label for="telegramLink">Telegram Link</label>
+              <input
+                type="text"
+                id="telegramLink"
+                name="telegramLink"
+                placeholder="https://t.me/"
+              />
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="settings-group-title">
+              Platform Closing
+            </h3>
+
+            <div class="check-row">
+              <label for="platformClosed">
+                <input
+                  type="checkbox"
+                  id="platformClosed"
+                />
+                Close platform
+              </label>
+            </div>
+
+            <div class="settings-field">
+              <label for="autoOpenTime">Auto Open Time (UK)</label>
+              <input
+                type="time"
+                id="autoOpenTime"
+              />
+            </div>
+
+            <div class="settings-field">
+              <label for="allowList">Allow List</label>
+              <input
+                type="text"
+                id="allowList"
+                placeholder="user1, user2"
+              />
+            </div>
+
+            <div class="settings-help">
+              Closing the platform blocks tasks and withdrawals. Use an allow list for exceptions.
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button
+              type="submit"
+              class="save-btn"
+              id="saveSettings"
+            >
+              <i class="fa fa-save"></i>
+              Save Settings
+            </button>
+          </div>
         </form>
       </section>
     </main>
   </div>
 
-  <div id="toast" class="toast"></div>
-  <div id="lastAction" style="margin: 1rem auto; max-width: 420px; text-align: center;"></div>
+  <div id="toast"></div>
+  <div id="lastAction"></div>
 
-  <!-- Load admin-served settings script so the page uses the same admin auth and endpoints.
-       The admin route should serve a JS file at /admin/settings.js that implements
-       the fetch/load/save logic and uses the 'x-admin-token' header. -->
   <script src="/admin/settings.js"></script>
 
   <script>
-    window.addEventListener("message", function(event) {
-      if (event.data && event.data.type === "setDarkMode") {
-        if (event.data.enable) {
-          document.body.classList.add("dark");
-          document.documentElement.classList.add("dark");
-        } else {
-          document.body.classList.remove("dark");
-          document.documentElement.classList.remove("dark");
+    function applyTheme() {
+      const saved =
+        localStorage.getItem(
+          "adminDarkMode"
+        );
+
+      const dark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : window.matchMedia &&
+              window.matchMedia(
+                "(prefers-color-scheme: dark)"
+              ).matches;
+
+      document.documentElement.classList.toggle(
+        "dark",
+        dark
+      );
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+    }
+
+    window.addEventListener(
+      "message",
+      function (
+        event
+      ) {
+        if (
+          event.data &&
+          event.data.type ===
+            "setDarkMode"
+        ) {
+          localStorage.setItem(
+            "adminDarkMode",
+            event.data.enable
+              ? "true"
+              : "false"
+          );
+
+          applyTheme();
         }
       }
-    });
+    );
 
-    if (localStorage.getItem("adminDarkMode") === "true") {
-      document.body.classList.add("dark");
-      document.documentElement.classList.add("dark");
-    }
+    window.addEventListener(
+      "storage",
+      function (
+        event
+      ) {
+        if (
+          event.key ===
+          "adminDarkMode"
+        ) {
+          applyTheme();
+        }
+      }
+    );
+
+    applyTheme();
   </script>
-
 </body>
 </html>
