@@ -12,20 +12,208 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .dashboard-samples {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-bottom: 20px;
+    }
+
+    .sample-card {
+      display: flex;
+      min-width: 0;
+      min-height: 190px;
+      flex-direction: column;
+      padding: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sample-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sample-card-title {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .sample-card-title i {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      place-items: center;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: 9px;
+    }
+
+    .sample-card-open {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      color: var(--primary);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .sample-card-open:hover {
+      background: var(--primary-soft);
+    }
+
+    .sample-list {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sample-list li {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .sample-primary {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--text);
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sample-secondary {
+      flex: 0 0 auto;
+      overflow: hidden;
+      max-width: 48%;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: right;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sample-empty {
+      margin: 0;
+      padding: 8px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sample-status {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      padding: 3px 7px;
+      color: var(--success);
+      background: var(--primary-soft);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .sample-status.inactive,
+    .sample-status.pending {
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    .sample-status.alert {
+      color: var(--danger);
+      background: rgba(200, 61, 50, 0.1);
+    }
+
+    .sample-loading {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dashboard-charts {
+      margin-bottom: 16px;
+    }
+
+    .dashboard-section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .dashboard-section-heading span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-samples {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-samples {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .sample-card {
+        min-height: 160px;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <script>
-    const token = localStorage.getItem("adminToken");
+    (function initializeTheme() {
+      const saved = localStorage.getItem("adminDarkMode");
+      const prefersDark =
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-    if (!token) {
+      const isDark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : prefersDark;
+
+      document.documentElement.classList.toggle("dark", isDark);
+      document.body.classList.toggle("dark", isDark);
+    })();
+
+    if (!localStorage.getItem("adminToken")) {
       alert("Access denied. Please login.");
       window.location.href = "/admin-panel/login.html";
-    }
-
-    if (localStorage.getItem("adminDarkMode") === "true") {
-      document.documentElement.classList.add("dark");
-      document.body.classList.add("dark");
     }
   </script>
 
@@ -44,86 +232,73 @@
 
       <nav class="sidebar-nav" id="sidebarNav" aria-label="Admin navigation">
         <a href="#" data-page="dashboard" class="active" title="Dashboard">
-          <i class="fa fa-home"></i>
-          <span>Dashboard</span>
+          <i class="fa fa-home"></i><span>Dashboard</span>
         </a>
         <a href="#" data-page="users.html" title="Users">
-          <i class="fa fa-users"></i>
-          <span>Users</span>
+          <i class="fa fa-users"></i><span>Users</span>
         </a>
         <a href="#" data-page="products.html" title="Products">
-          <i class="fa fa-box"></i>
-          <span>Products</span>
+          <i class="fa fa-box"></i><span>Products</span>
         </a>
         <a href="#" data-page="combos.html" title="Combos">
-          <i class="fa fa-layer-group"></i>
-          <span>Combos</span>
+          <i class="fa fa-layer-group"></i><span>Combos</span>
         </a>
         <a href="#" data-page="tasks.html" title="Tasks">
-          <i class="fa fa-tasks"></i>
-          <span>Tasks</span>
+          <i class="fa fa-tasks"></i><span>Tasks</span>
         </a>
         <a href="#" data-page="transactions.html" title="Transactions">
-          <i class="fa fa-money-bill"></i>
-          <span>Transactions</span>
+          <i class="fa fa-money-bill"></i><span>Transactions</span>
         </a>
         <a href="#" data-page="withdrawals.html" title="Withdrawals">
-          <i class="fa fa-money-check-alt"></i>
-          <span>Withdrawals</span>
+          <i class="fa fa-money-check-alt"></i><span>Withdrawals</span>
         </a>
         <a href="#" data-page="notifications.html" title="Notifications">
-          <i class="fa fa-bell"></i>
-          <span>Notifications</span>
+          <i class="fa fa-bell"></i><span>Notifications</span>
         </a>
         <a href="#" data-page="vip-manager.html" title="VIP Levels">
-          <i class="fa fa-star"></i>
-          <span>VIP Levels</span>
+          <i class="fa fa-star"></i><span>VIP Levels</span>
         </a>
         <a href="#" data-page="service-links.html" title="Service Links">
-          <i class="fa fa-clipboard-list"></i>
-          <span>Service Links</span>
+          <i class="fa fa-clipboard-list"></i><span>Service Links</span>
         </a>
         <a href="#" data-page="balance-adder.html" title="Balance Adder">
-          <i class="fa fa-plus-circle"></i>
-          <span>Balance Adder</span>
+          <i class="fa fa-plus-circle"></i><span>Balance Adder</span>
         </a>
         <a href="#" data-page="ip.html" title="Geo Locator">
-          <i class="fa fa-map-marker-alt"></i>
-          <span>Geo-Locator</span>
+          <i class="fa fa-map-marker-alt"></i><span>Geo-Locator</span>
         </a>
         <a href="#" data-page="settings.html" title="Settings">
-          <i class="fa fa-cog"></i>
-          <span>Settings</span>
+          <i class="fa fa-cog"></i><span>Settings</span>
         </a>
       </nav>
 
       <div class="sidebar-bottom">
-        <button class="sidebar-btn" type="button" onclick="toggleDarkMode()" title="Toggle dark mode">
+        <button class="sidebar-btn" id="darkModeToggle" type="button"
+                onclick="toggleDarkMode()" title="Toggle dark mode">
           <i class="fa fa-moon"></i>
-          <span>Dark Mode</span>
+          <span id="darkModeLabel">Dark Mode</span>
         </button>
 
-        <button class="sidebar-btn" id="profileDropdownBtn" type="button" onclick="showProfileDropdown(event)" title="Profile">
-          <i class="fa fa-user-circle"></i>
-          <span>Profile</span>
+        <button class="sidebar-btn" type="button"
+                onclick="showProfileDropdown(event)" title="Profile">
+          <i class="fa fa-user-circle"></i><span>Profile</span>
         </button>
 
         <button class="logout-btn" type="button" onclick="logout()" title="Logout">
-          <i class="fa fa-sign-out-alt"></i>
-          <span>Logout</span>
+          <i class="fa fa-sign-out-alt"></i><span>Logout</span>
         </button>
       </div>
     </aside>
 
     <div class="workspace">
       <header class="appbar" id="appbar">
-        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+        <button class="sidebar-toggle" id="sidebarToggle" type="button"
+                aria-label="Toggle sidebar" aria-expanded="false">
           <i class="fa fa-bars"></i>
         </button>
 
         <div class="appbar-title" id="appbarTitle">
-          <i class="fa fa-chart-bar"></i>
-          <span>Dashboard</span>
+          <i class="fa fa-chart-bar"></i><span>Dashboard</span>
         </div>
 
         <div class="appbar-actions">
@@ -137,17 +312,19 @@
               oninput="onAppbarUserInput()"
               onkeydown="onAppbarUserKeyDown(event)"
             />
-            <div id="appbarAutocomplete" class="appbar-autocomplete" style="display:none;"></div>
+            <div id="appbarAutocomplete" class="appbar-autocomplete"
+                 style="display:none;"></div>
           </div>
 
           <span class="appbar-welcome">Welcome, Admin</span>
 
           <button id="openAddUserBtn" type="button" title="Add User">
-            <i class="fa fa-user-plus"></i>
-            <span>Add User</span>
+            <i class="fa fa-user-plus"></i><span>Add User</span>
           </button>
 
-          <button class="appbar-profile" id="profileDropdownBtnTop" type="button" onclick="showProfileDropdown(event)" aria-label="Open profile menu">
+          <button class="appbar-profile" type="button"
+                  onclick="showProfileDropdown(event)"
+                  aria-label="Open profile menu">
             <i class="fa fa-user-circle"></i>
           </button>
         </div>
@@ -161,48 +338,42 @@
             </div>
           </div>
           <hr />
-          <a href="#" onclick="loadPage('settings.html');hideProfileDropdown();">
-            <i class="fa fa-cog"></i>
-            Account Settings
+          <a href="#" onclick="loadPage('settings.html');hideProfileDropdown();return false;">
+            <i class="fa fa-cog"></i>Account Settings
           </a>
-          <a href="#" onclick="logout()">
-            <i class="fa fa-sign-out-alt"></i>
-            Logout
+          <a href="#" onclick="logout();return false;">
+            <i class="fa fa-sign-out-alt"></i>Logout
           </a>
         </div>
       </header>
 
       <main class="main-dashboard-content" id="dashboardContent">
         <section class="overview-cards" id="overviewCards">
-          <article class="card" onclick="showIframePage('users.html')">
-            <div class="card-title">
-              <i class="fa fa-users"></i>
-              <span>Total Users</span>
-            </div>
+          <article class="card" role="button" tabindex="0"
+                   onclick="loadPage('users.html')"
+                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();loadPage('users.html')}">
+            <div class="card-title"><i class="fa fa-users"></i><span>Total Users</span></div>
             <div class="card-value" id="totalUsers">—</div>
           </article>
 
-          <article class="card" onclick="showIframePage('products.html')">
-            <div class="card-title">
-              <i class="fa fa-box"></i>
-              <span>Products</span>
-            </div>
-            <div class="card-value">—</div>
+          <article class="card" role="button" tabindex="0"
+                   onclick="loadPage('products.html')"
+                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();loadPage('products.html')}">
+            <div class="card-title"><i class="fa fa-box"></i><span>Products</span></div>
+            <div class="card-value" id="totalProducts">—</div>
           </article>
 
-          <article class="card" onclick="showIframePage('tasks.html')">
-            <div class="card-title">
-              <i class="fa fa-tasks"></i>
-              <span>Active Tasks</span>
-            </div>
+          <article class="card" role="button" tabindex="0"
+                   onclick="loadPage('tasks.html')"
+                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();loadPage('tasks.html')}">
+            <div class="card-title"><i class="fa fa-tasks"></i><span>Active Tasks</span></div>
             <div class="card-value" id="activeTasks">—</div>
           </article>
 
-          <article class="card" onclick="showIframePage('withdrawals.html')">
-            <div class="card-title">
-              <i class="fa fa-money-check-alt"></i>
-              <span>Pending Withdrawals</span>
-            </div>
+          <article class="card" role="button" tabindex="0"
+                   onclick="loadPage('withdrawals.html')"
+                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();loadPage('withdrawals.html')}">
+            <div class="card-title"><i class="fa fa-money-check-alt"></i><span>Pending Withdrawals</span></div>
             <div class="card-value" id="pendingWithdrawals">—</div>
           </article>
         </section>
@@ -210,27 +381,37 @@
         <section class="dashboard-charts">
           <article class="chart-card">
             <div class="chart-card-heading">
-              <div>
-                <strong>User Growth</strong>
-                <span>Weekly registration trend</span>
-              </div>
+              <div><strong>User Growth</strong><span>Weekly registration trend</span></div>
             </div>
-            <div class="chart-canvas-wrap">
-              <canvas id="chartUsers"></canvas>
-            </div>
+            <div class="chart-canvas-wrap"><canvas id="chartUsers"></canvas></div>
           </article>
 
           <article class="chart-card">
             <div class="chart-card-heading">
-              <div>
-                <strong>Revenue</strong>
-                <span>Monthly performance</span>
-              </div>
+              <div><strong>Revenue</strong><span>Monthly performance</span></div>
             </div>
-            <div class="chart-canvas-wrap">
-              <canvas id="chartRevenue"></canvas>
-            </div>
+            <div class="chart-canvas-wrap"><canvas id="chartRevenue"></canvas></div>
           </article>
+        </section>
+
+        <div class="dashboard-section-heading">
+          <span>Section previews</span>
+          <span>Latest data from your admin system</span>
+        </div>
+
+        <section class="dashboard-samples" id="dashboardSamples">
+          <article class="sample-card" id="sample-users"></article>
+          <article class="sample-card" id="sample-products"></article>
+          <article class="sample-card" id="sample-combos"></article>
+          <article class="sample-card" id="sample-tasks"></article>
+          <article class="sample-card" id="sample-transactions"></article>
+          <article class="sample-card" id="sample-withdrawals"></article>
+          <article class="sample-card" id="sample-notifications"></article>
+          <article class="sample-card" id="sample-vip"></article>
+          <article class="sample-card" id="sample-service-links"></article>
+          <article class="sample-card" id="sample-balance-adder"></article>
+          <article class="sample-card" id="sample-geo"></article>
+          <article class="sample-card" id="sample-settings"></article>
         </section>
       </main>
 
@@ -240,7 +421,8 @@
     </div>
   </div>
 
-  <div class="add-user-modal" id="addUserModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="add-user-modal" id="addUserModal"
+       role="dialog" aria-modal="true" aria-hidden="true">
     <div class="add-user-panel" role="document">
       <div class="modal-heading">
         <h3 id="addUserTitle">Create Training Account</h3>
@@ -252,27 +434,22 @@
           <label for="au_username">Username *</label>
           <input id="au_username" required />
         </div>
-
         <div class="form-row">
           <label for="au_phone">Phone *</label>
           <input id="au_phone" required />
         </div>
-
         <div class="form-row">
           <label for="au_loginPassword">Login Password *</label>
           <input id="au_loginPassword" type="password" required />
         </div>
-
         <div class="form-row">
           <label for="au_withdrawPassword">Withdraw Password *</label>
           <input id="au_withdrawPassword" type="password" required />
         </div>
-
         <div class="form-row">
           <label for="au_inviteCode">Invite Code <span>(optional)</span></label>
           <input id="au_inviteCode" placeholder="Leave empty to auto-generate" />
         </div>
-
         <div class="form-row">
           <label for="au_referredBy">Link to Inviter</label>
           <input id="au_referredBy" placeholder="Client invite code" />
@@ -282,7 +459,6 @@
           <button type="button" id="au_cancel" class="btn-ghost">Cancel</button>
           <button type="submit" id="au_save" class="btn-primary">Create &amp; Link</button>
         </div>
-
         <div id="au_msg" class="modal-message"></div>
       </form>
     </div>
@@ -293,184 +469,168 @@
   <script>
     let chartUsersInstance = null;
     let chartRevenueInstance = null;
+    let appbarUsersCache = [];
+    let toastTimer = null;
 
-    function toggleSidebar() {
-      document.getElementById("sidebar").classList.toggle("show");
-    }
+    const pageMap = {
+      dashboard: { icon: "fa-chart-bar", text: "Dashboard" },
+      "users.html": { icon: "fa-users", text: "Users" },
+      "products.html": { icon: "fa-box", text: "Products" },
+      "combos.html": { icon: "fa-layer-group", text: "Combos" },
+      "tasks.html": { icon: "fa-tasks", text: "Tasks" },
+      "transactions.html": { icon: "fa-money-bill", text: "Transactions" },
+      "withdrawals.html": { icon: "fa-money-check-alt", text: "Withdrawals" },
+      "notifications.html": { icon: "fa-bell", text: "Notifications" },
+      "vip-manager.html": { icon: "fa-star", text: "VIP Levels" },
+      "service-links.html": { icon: "fa-clipboard-list", text: "Service Links" },
+      "balance-adder.html": { icon: "fa-plus-circle", text: "Balance Adder" },
+      "ip.html": { icon: "fa-map-marker-alt", text: "Geo-Locator" },
+      "settings.html": { icon: "fa-cog", text: "Settings" }
+    };
 
-    document.getElementById("sidebarToggle").addEventListener("click", toggleSidebar);
+    function setActivePage(page) {
+      const normalizedPage = page || "dashboard";
 
-    function toggleDarkMode() {
-      document.body.classList.toggle("dark");
-      document.documentElement.classList.toggle("dark");
-
-      const isDark = document.body.classList.contains("dark");
-      localStorage.setItem("adminDarkMode", isDark ? "true" : "false");
-      showToast(isDark ? "Dark mode enabled" : "Light mode enabled");
-      syncIframeDarkMode();
-      renderCharts();
-    }
-
-    function syncIframeDarkMode() {
-      const iframe = document.getElementById("mainFrame");
-
-      if (iframe && iframe.contentWindow && iframe.src) {
-        try {
-          iframe.contentWindow.postMessage(
-            {
-              type: "setDarkMode",
-              enable: document.body.classList.contains("dark")
-            },
-            "*"
-          );
-        } catch (error) {}
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", function () {
-      syncIframeDarkMode();
-      showDashboardOverview();
-      renderCharts();
-      fetchAllUsersForAppbar();
-      handleResponsiveSidebar();
-    });
-
-    document.getElementById("mainFrame").addEventListener("load", syncIframeDarkMode);
-
-    document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
-      link.addEventListener("click", function (event) {
-        event.preventDefault();
-
-        const page = this.getAttribute("data-page");
-
-        document.querySelectorAll(".sidebar-nav a").forEach(function (item) {
-          item.classList.remove("active");
-        });
-
-        this.classList.add("active");
-        updateAppbarTitle(page);
-        hideProfileDropdown();
-
-        if (page === "dashboard") {
-          showDashboardOverview();
-        } else {
-          showIframePage(page);
-        }
-
-        if (window.innerWidth < 900) {
-          document.getElementById("sidebar").classList.remove("show");
-        }
+      document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
+        link.classList.toggle(
+          "active",
+          link.getAttribute("data-page") === normalizedPage
+        );
       });
-    });
 
-    async function updateDashboardStats() {
-      try {
-        const headers = {
-          "x-admin-token": localStorage.getItem("adminToken") || ""
-        };
+      const info = pageMap[normalizedPage] || pageMap.dashboard;
+      const title = document.getElementById("appbarTitle");
 
-        const [usersRes, balanceRes, tasksRes, withdrawalsRes] = await Promise.all([
-          fetch("/admin/total-users", { headers }).then(function (res) {
-            return res.json();
-          }).catch(function () {
-            return { count: "-" };
-          }),
-          fetch("/admin/total-balance", { headers }).then(function (res) {
-            return res.json();
-          }).catch(function () {
-            return { total: "-" };
-          }),
-          fetch("/admin/active-tasks", { headers }).then(function (res) {
-            return res.json();
-          }).catch(function () {
-            return { count: "-" };
-          }),
-          fetch("/admin/pending-withdrawals", { headers }).then(function (res) {
-            return res.json();
-          }).catch(function () {
-            return { count: "-" };
-          })
-        ]);
+      title.replaceChildren();
 
-        function setIf(id, value) {
-          const element = document.getElementById(id);
-          if (element) element.textContent = value;
-        }
+      const icon = document.createElement("i");
+      icon.className = "fa " + info.icon;
 
-        setIf(
-          "totalUsers",
-          usersRes && typeof usersRes.count !== "undefined" ? usersRes.count : "-"
-        );
+      const label = document.createElement("span");
+      label.textContent = info.text;
 
-        setIf(
-          "totalBalance",
-          balanceRes && balanceRes.total ? "$" + balanceRes.total : "-"
-        );
+      title.append(icon, label);
+    }
 
-        setIf(
-          "activeTasks",
-          tasksRes && typeof tasksRes.count !== "undefined" ? tasksRes.count : "-"
-        );
-
-        setIf(
-          "pendingWithdrawals",
-          withdrawalsRes && typeof withdrawalsRes.count !== "undefined"
-            ? withdrawalsRes.count
-            : "-"
-        );
-      } catch (error) {
-        console.error("updateDashboardStats error", error);
+    function loadPage(page) {
+      if (!page || page === "dashboard") {
+        showDashboardOverview();
+        setActivePage("dashboard");
+        hideProfileDropdown();
+        return;
       }
+
+      setActivePage(page);
+      showIframePage(page);
+      hideProfileDropdown();
+    }
+
+    function showIframePage(page) {
+      const iframe = document.getElementById("mainFrame");
+      const dashboard = document.getElementById("dashboardContent");
+      const frameContainer = document.getElementById("mainFrameContainer");
+
+      if (!page) return;
+
+      iframe.src = page;
+      dashboard.style.display = "none";
+      frameContainer.style.display = "block";
+      syncIframeDarkMode();
     }
 
     function showDashboardOverview() {
       document.getElementById("dashboardContent").style.display = "block";
       document.getElementById("mainFrameContainer").style.display = "none";
-      updateDashboardStats();
-      renderCharts();
+      setActivePage("dashboard");
+      hideProfileDropdown();
+      updateDashboard();
     }
 
-    function showIframePage(page) {
-      document.getElementById("mainFrame").src = page;
-      document.getElementById("mainFrameContainer").style.display = "block";
-      document.getElementById("dashboardContent").style.display = "none";
-    }
-
-    function loadPage(page) {
-      document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
-        link.classList.toggle("active", link.getAttribute("data-page") === page);
+    document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        loadPage(this.getAttribute("data-page"));
+        closeSidebarOnMobile();
       });
+    });
 
-      updateAppbarTitle(page);
+    document.getElementById("sidebarToggle").addEventListener("click", function () {
+      const sidebar = document.getElementById("sidebar");
+      const expanded = sidebar.classList.toggle("show");
+      this.setAttribute("aria-expanded", String(expanded));
+    });
 
-      if (page === "dashboard") {
-        showDashboardOverview();
-      } else {
-        showIframePage(page);
+    function closeSidebarOnMobile() {
+      if (window.innerWidth < 900) {
+        document.getElementById("sidebar").classList.remove("show");
+        document.getElementById("sidebarToggle")
+          .setAttribute("aria-expanded", "false");
       }
     }
 
-    function updateAppbarTitle(pageFile) {
-      const map = {
-        dashboard: { icon: "fa-chart-bar", text: "Dashboard" },
-        "users.html": { icon: "fa-users", text: "Users" },
-        "products.html": { icon: "fa-box", text: "Products" },
-        "combos.html": { icon: "fa-layer-group", text: "Combos" },
-        "tasks.html": { icon: "fa-tasks", text: "Tasks" },
-        "transactions.html": { icon: "fa-money-bill", text: "Transactions" },
-        "withdrawals.html": { icon: "fa-money-check-alt", text: "Withdrawals" },
-        "notifications.html": { icon: "fa-bell", text: "Notifications" },
-        "vip-manager.html": { icon: "fa-star", text: "VIP Levels" },
-        "service-links.html": { icon: "fa-clipboard-list", text: "Service Links" },
-        "balance-adder.html": { icon: "fa-plus-circle", text: "Balance Adder" },
-        "ip.html": { icon: "fa-map-marker-alt", text: "Geo Locations" },
-        "settings.html": { icon: "fa-cog", text: "Settings" }
-      };
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 900) {
+        document.getElementById("sidebar").classList.remove("show");
+        document.getElementById("sidebarToggle")
+          .setAttribute("aria-expanded", "false");
+      }
+    });
 
-      const info = map[pageFile] || map.dashboard;
-      document.getElementById("appbarTitle").innerHTML =
-        '<i class="fa ' + info.icon + '"></i><span>' + info.text + "</span>";
+    function applyDarkMode(isDark) {
+      document.documentElement.classList.toggle("dark", isDark);
+      document.body.classList.toggle("dark", isDark);
+
+      const label = document.getElementById("darkModeLabel");
+      if (label) {
+        label.textContent = isDark ? "Light Mode" : "Dark Mode";
+      }
+
+      const icon = document.querySelector("#darkModeToggle i");
+      if (icon) {
+        icon.className = isDark ? "fa fa-sun" : "fa fa-moon";
+      }
     }
+
+    function toggleDarkMode() {
+      const isDark = !document.body.classList.contains("dark");
+      localStorage.setItem("adminDarkMode", isDark ? "true" : "false");
+      applyDarkMode(isDark);
+      syncIframeDarkMode();
+      renderCharts();
+      showToast(isDark ? "Dark mode enabled" : "Light mode enabled");
+    }
+
+    function syncIframeDarkMode() {
+      const iframe = document.getElementById("mainFrame");
+
+      if (!iframe || !iframe.contentWindow) return;
+
+      try {
+        iframe.contentWindow.postMessage(
+          {
+            type: "setDarkMode",
+            enable: document.body.classList.contains("dark")
+          },
+          window.location.origin
+        );
+      } catch (error) {
+        // The iframe may not have loaded yet; the load handler retries.
+      }
+    }
+
+    document.getElementById("mainFrame").addEventListener(
+      "load",
+      syncIframeDarkMode
+    );
+
+    window.addEventListener("storage", function (event) {
+      if (event.key === "adminDarkMode") {
+        const isDark = event.newValue === "true";
+        applyDarkMode(isDark);
+        syncIframeDarkMode();
+        renderCharts();
+      }
+    });
 
     function showProfileDropdown(event) {
       event.stopPropagation();
@@ -481,7 +641,7 @@
       document.getElementById("profileDropdown").classList.remove("show");
     }
 
-    document.body.addEventListener("click", function (event) {
+    document.addEventListener("click", function (event) {
       if (
         !event.target.closest(".profile-dropdown") &&
         !event.target.closest(".appbar-profile") &&
@@ -496,7 +656,8 @@
       toast.textContent = message;
       toast.className = "toast show";
 
-      setTimeout(function () {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
         toast.className = "toast";
       }, 3000);
     }
@@ -506,327 +667,416 @@
       window.location.href = "/admin-panel/login.html";
     }
 
-    function handleResponsiveSidebar() {
-      if (window.innerWidth >= 900) {
-        document.getElementById("sidebar").classList.remove("show");
-      } else {
-        document.getElementById("sidebar").classList.remove("show");
-      }
-    }
-
-    window.addEventListener("resize", handleResponsiveSidebar);
-
-    function renderCharts() {
-      const isDark = document.body.classList.contains("dark");
-      const gridColor = isDark ? "rgba(255,255,255,0.07)" : "rgba(23,35,46,0.08)";
-      const textColor = isDark ? "#a6b3bf" : "#697786";
-
-      if (typeof Chart === "undefined") return;
-
-      const usersCanvas = document.getElementById("chartUsers");
-      const revenueCanvas = document.getElementById("chartRevenue");
-
-      if (chartUsersInstance) chartUsersInstance.destroy();
-      if (chartRevenueInstance) chartRevenueInstance.destroy();
-
-      if (usersCanvas) {
-        chartUsersInstance = new Chart(usersCanvas, {
-          type: "line",
-          data: {
-            labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-            datasets: [{
-              label: "Users",
-              data: [12, 15, 18, 21],
-              borderColor: "#13785c",
-              backgroundColor: "rgba(19,120,92,0.10)",
-              fill: true,
-              tension: 0.4,
-              pointRadius: 3,
-              pointBackgroundColor: "#13785c"
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: {
-                border: { display: false },
-                ticks: { color: textColor },
-                grid: { display: false }
-              },
-              y: {
-                beginAtZero: true,
-                border: { display: false },
-                ticks: { color: textColor },
-                grid: { color: gridColor }
-              }
-            }
-          }
-        });
-      }
-
-      if (revenueCanvas) {
-        chartRevenueInstance = new Chart(revenueCanvas, {
-          type: "bar",
-          data: {
-            labels: ["Jan", "Feb", "Mar", "Apr"],
-            datasets: [{
-              label: "Revenue",
-              data: [1200, 1400, 1800, 2100],
-              backgroundColor: "#13785c",
-              borderRadius: 7,
-              maxBarThickness: 38
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: {
-                border: { display: false },
-                ticks: { color: textColor },
-                grid: { display: false }
-              },
-              y: {
-                beginAtZero: true,
-                border: { display: false },
-                ticks: { color: textColor },
-                grid: { color: gridColor }
-              }
-            }
-          }
-        });
-      }
-    }
-
-    document.querySelector(".sidebar-nav a[data-page='dashboard']").classList.add("active");
-    updateAppbarTitle("dashboard");
-
-    (function () {
-      const openBtn = document.getElementById("openAddUserBtn");
-      const modal = document.getElementById("addUserModal");
-      const closeBtn = document.getElementById("closeAddUserModal");
-      const cancelBtn = document.getElementById("au_cancel");
-      const form = document.getElementById("addUserForm");
-      const msgEl = document.getElementById("au_msg");
-
-      function showModal() {
-        msgEl.textContent = "";
-        modal.style.display = "flex";
-        modal.setAttribute("aria-hidden", "false");
-      }
-
-      function hideModal() {
-        modal.style.display = "none";
-        modal.setAttribute("aria-hidden", "true");
-      }
-
-      openBtn && openBtn.addEventListener("click", function (event) {
-        event.preventDefault();
-        showModal();
-      });
-
-      closeBtn && closeBtn.addEventListener("click", hideModal);
-      cancelBtn && cancelBtn.addEventListener("click", hideModal);
-
-      async function getAdminTokenPrompt() {
-        let adminToken = localStorage.getItem("adminToken");
-
-        if (!adminToken) {
-          adminToken = prompt("Paste admin token from login.");
-          if (adminToken) localStorage.setItem("adminToken", adminToken);
-        }
-
-        return adminToken;
-      }
-
-      async function createMinimalUser(adminToken, payload) {
-        if (payload && (payload._id || payload.id)) {
-          delete payload._id;
-          delete payload.id;
-        }
-
-        const response = await fetch("/admin/users", {
-          method: "POST",
+    async function fetchJson(url) {
+      try {
+        const response = await fetch(url, {
           headers: {
-            "Content-Type": "application/json",
-            "x-admin-token": adminToken
-          },
-          credentials: "include",
-          body: JSON.stringify(payload)
+            "x-admin-token": localStorage.getItem("adminToken") || ""
+          }
         });
 
-        const raw = await response.text();
-        let body;
+        if (!response.ok) return null;
+        return await response.json();
+      } catch (error) {
+        return null;
+      }
+    }
 
-        try {
-          body = JSON.parse(raw);
-        } catch (error) {
-          body = { success: false, __raw: raw };
-        }
+    function asArray(data, possibleKeys = []) {
+      if (Array.isArray(data)) return data;
+      if (!data || typeof data !== "object") return [];
 
-        return {
-          ok: response.ok,
-          status: response.status,
-          body: body
-        };
+      for (const key of possibleKeys) {
+        if (Array.isArray(data[key])) return data[key];
       }
 
-      async function updateUserFields(adminToken, username, updates) {
-        if (!username) throw new Error("Username required");
+      return [];
+    }
 
-        const response = await fetch(
-          "/admin/user/" + encodeURIComponent(username),
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              "x-admin-token": adminToken
-            },
-            credentials: "include",
-            body: JSON.stringify({
-              action: "edit",
-              updates: updates
-            })
-          }
-        );
-
-        const raw = await response.text();
-        let body;
-
-        try {
-          body = JSON.parse(raw);
-        } catch (error) {
-          body = { success: false, __raw: raw };
-        }
-
-        return {
-          ok: response.ok,
-          status: response.status,
-          body: body
-        };
+    function safeText(value, fallback = "—") {
+      if (value === null || value === undefined || value === "") {
+        return fallback;
       }
 
-      form.addEventListener("submit", async function (event) {
-        event.preventDefault();
-
-        msgEl.style.color = "var(--muted)";
-        msgEl.textContent = "Working...";
-
+      if (typeof value === "object") {
         try {
-          const adminToken = await getAdminTokenPrompt();
-          if (!adminToken) throw new Error("Admin token required");
-
-          const username = document.getElementById("au_username").value.trim();
-          const phone = document.getElementById("au_phone").value.trim();
-          const loginPassword = document.getElementById("au_loginPassword").value;
-          const withdrawPassword = document.getElementById("au_withdrawPassword").value;
-          const inviteCode = document.getElementById("au_inviteCode").value.trim();
-          const referredBy = document.getElementById("au_referredBy").value.trim();
-
-          if (!username || !phone || !loginPassword || !withdrawPassword) {
-            msgEl.style.color = "var(--danger)";
-            msgEl.textContent = "Please fill all required fields.";
-            return;
-          }
-
-          const createResponse = await createMinimalUser(adminToken, {
-            username: username,
-            phone: phone,
-            vipLevel: 1,
-            balance: 0
-          });
-
-          if (
-            !createResponse.ok ||
-            (createResponse.body && createResponse.body.success === false)
-          ) {
-            const serverMessage =
-              createResponse.body &&
-              (createResponse.body.message || createResponse.body.__raw)
-                ? createResponse.body.message || createResponse.body.__raw
-                : "HTTP " + createResponse.status;
-
-            throw new Error(serverMessage || "Failed to create user");
-          }
-
-          const updates = {
-            loginPassword: loginPassword,
-            withdrawPassword: withdrawPassword,
-            inviteCode: inviteCode || undefined,
-            referredBy: referredBy || undefined
-          };
-
-          Object.keys(updates).forEach(function (key) {
-            if (updates[key] === undefined) delete updates[key];
-          });
-
-          if (Object.keys(updates).length > 0) {
-            const updateResponse = await updateUserFields(
-              adminToken,
-              username,
-              updates
-            );
-
-            if (
-              !updateResponse.ok ||
-              (updateResponse.body && updateResponse.body.success === false)
-            ) {
-              const serverMessage =
-                updateResponse.body &&
-                (updateResponse.body.message || updateResponse.body.__raw)
-                  ? updateResponse.body.message || updateResponse.body.__raw
-                  : "HTTP " + updateResponse.status;
-
-              throw new Error(serverMessage || "Failed to update user fields");
-            }
-          }
-
-          msgEl.style.color = "var(--success)";
-          msgEl.textContent = "Training account created and linked.";
-
-          setTimeout(hideModal, 700);
-          showToast("User created and linked");
-
-          if (typeof refreshUserList === "function") refreshUserList();
+          return JSON.stringify(value);
         } catch (error) {
-          console.error("[admin] Add user error:", error);
-          msgEl.style.color = "var(--danger)";
-          msgEl.textContent = "Error: " + (error.message || "Unknown");
+          return fallback;
         }
+      }
+
+      return String(value);
+    }
+
+    function sampleStatusClass(status) {
+      const value = String(status || "").toLowerCase();
+
+      if (
+        value.includes("reject") ||
+        value.includes("failed") ||
+        value.includes("suspend")
+      ) {
+        return "alert";
+      }
+
+      if (
+        value.includes("pending") ||
+        value.includes("inactive") ||
+        value.includes("review")
+      ) {
+        return "pending";
+      }
+
+      return "";
+    }
+
+    function renderSampleCard(id, title, icon, page, rows, emptyMessage) {
+      const card = document.getElementById(id);
+      if (!card) return;
+
+      const header = document.createElement("div");
+      header.className = "sample-card-header";
+
+      const heading = document.createElement("div");
+      heading.className = "sample-card-title";
+
+      const iconElement = document.createElement("i");
+      iconElement.className = "fa " + icon;
+
+      const titleElement = document.createElement("span");
+      titleElement.textContent = title;
+
+      heading.append(iconElement, titleElement);
+
+      const openButton = document.createElement("button");
+      openButton.type = "button";
+      openButton.className = "sample-card-open";
+      openButton.textContent = "Open";
+      openButton.addEventListener("click", function () {
+        loadPage(page);
+        closeSidebarOnMobile();
       });
 
-      window.addEventListener("click", function (event) {
-        if (event.target === modal) hideModal();
-      });
-    })();
+      header.append(heading, openButton);
+      card.replaceChildren(header);
 
-    let _appbarUsersCache = [];
+      if (!rows || !rows.length) {
+        const empty = document.createElement("p");
+        empty.className = "sample-empty";
+        empty.textContent = emptyMessage || "No preview data available.";
+        card.appendChild(empty);
+        return;
+      }
+
+      const list = document.createElement("ul");
+      list.className = "sample-list";
+
+      rows.slice(0, 3).forEach(function (row) {
+        const item = document.createElement("li");
+
+        const primary = document.createElement("span");
+        primary.className = "sample-primary";
+        primary.textContent = safeText(row.primary);
+
+        item.appendChild(primary);
+
+        if (row.status !== undefined && row.status !== null) {
+          const status = document.createElement("span");
+          status.className =
+            "sample-status " + sampleStatusClass(row.status);
+          status.textContent = safeText(row.status);
+          item.appendChild(status);
+        } else {
+          const secondary = document.createElement("span");
+          secondary.className = "sample-secondary";
+          secondary.textContent = safeText(row.secondary);
+          item.appendChild(secondary);
+        }
+
+        list.appendChild(item);
+      });
+
+      card.appendChild(list);
+    }
+
+    function buildDashboardSamples(data) {
+      const users = asArray(data.users);
+      const products = asArray(data.products);
+      const combos = asArray(data.combos);
+      const tasks = asArray(data.tasks, ["items"]);
+      const transactions = asArray(data.transactions, ["deposits"]);
+      const withdrawals = asArray(data.withdrawals);
+      const notifications = asArray(data.notifications);
+      const trackedClicks = asArray(data.trackedClicks, ["data"]);
+
+      renderSampleCard(
+        "sample-users",
+        "Users",
+        "fa-users",
+        "users.html",
+        users.slice(0, 3).map(user => ({
+          primary: user.username || user.name || "Unnamed user",
+          secondary: user.phone || ("VIP " + (user.vipLevel || 1))
+        })),
+        "No user records available."
+      );
+
+      renderSampleCard(
+        "sample-products",
+        "Products",
+        "fa-box",
+        "products.html",
+        products.slice(0, 3).map(product => ({
+          primary: product.name || "Unnamed product",
+          secondary: "$" + Number(product.price || 0).toFixed(2)
+        })),
+        "No product records available."
+      );
+
+      renderSampleCard(
+        "sample-combos",
+        "Combos",
+        "fa-layer-group",
+        "combos.html",
+        combos.slice(0, 3).map(combo => ({
+          primary: combo.username || "Unassigned combo",
+          secondary: "Trigger " + safeText(combo.triggerTaskNumber)
+        })),
+        "No combo records available."
+      );
+
+      renderSampleCard(
+        "sample-tasks",
+        "Tasks",
+        "fa-tasks",
+        "tasks.html",
+        tasks.slice(0, 3).map(task => ({
+          primary:
+            task.product && task.product.name
+              ? task.product.name
+              : task.name || task.taskName || "Unnamed task",
+          status: task.status || "Pending"
+        })),
+        "No task records available."
+      );
+
+      const transactionList = Array.isArray(data.transactions)
+        ? data.transactions
+        : data.transactions && Array.isArray(data.transactions.deposits)
+          ? data.transactions.deposits
+          : transactions;
+
+      renderSampleCard(
+        "sample-transactions",
+        "Transactions",
+        "fa-money-bill",
+        "transactions.html",
+        transactionList.slice(0, 3).map(transaction => ({
+          primary:
+            transaction.username ||
+            transaction.user ||
+            "Transaction",
+          secondary:
+            "$" +
+            Number(
+              transaction.amount || transaction.value || 0
+            ).toFixed(2)
+        })),
+        "No transaction records available."
+      );
+
+      renderSampleCard(
+        "sample-withdrawals",
+        "Withdrawals",
+        "fa-money-check-alt",
+        "withdrawals.html",
+        withdrawals.slice(0, 3).map(withdrawal => ({
+          primary:
+            withdrawal.username ||
+            withdrawal.user ||
+            "Withdrawal",
+          status: withdrawal.status || "Pending"
+        })),
+        "No withdrawal records available."
+      );
+
+      renderSampleCard(
+        "sample-notifications",
+        "Notifications",
+        "fa-bell",
+        "notifications.html",
+        notifications.slice(0, 3).map(notification => ({
+          primary: notification.title || "Untitled notification",
+          status: notification.status || "Inactive"
+        })),
+        "No notification records available."
+      );
+
+      const vipUsers = users
+        .slice()
+        .sort((a, b) => Number(b.vipLevel || 1) - Number(a.vipLevel || 1));
+
+      renderSampleCard(
+        "sample-vip",
+        "VIP Levels",
+        "fa-star",
+        "vip-manager.html",
+        vipUsers.slice(0, 3).map(user => ({
+          primary: user.username || "User",
+          secondary: "VIP " + (user.vipLevel || 1)
+        })),
+        "VIP preview is based on user records."
+      );
+
+      const serviceLinks =
+        data.serviceLinks && typeof data.serviceLinks === "object"
+          ? data.serviceLinks.data || data.serviceLinks
+          : {};
+
+      const serviceRows = Object.entries(serviceLinks)
+        .slice(0, 3)
+        .map(([key, value]) => ({
+          primary: key,
+          secondary: safeText(value, "—")
+        }));
+
+      renderSampleCard(
+        "sample-service-links",
+        "Service Links",
+        "fa-link",
+        "service-links.html",
+        serviceRows,
+        "No service links available."
+      );
+
+      renderSampleCard(
+        "sample-balance-adder",
+        "Balance Adder",
+        "fa-wallet",
+        "balance-adder.html",
+        users
+          .filter(user => user.username)
+          .slice(0, 3)
+          .map(user => ({
+            primary: user.username,
+            secondary:
+              "$" + Number(user.balance || 0).toFixed(2)
+          })),
+        "Select a user to add balance."
+      );
+
+      renderSampleCard(
+        "sample-geo",
+        "Geo-Locator",
+        "fa-map-marker-alt",
+        "ip.html",
+        trackedClicks.slice(0, 3).map(click => ({
+          primary: click.username || click.ip || "Tracked event",
+          secondary: click.event || click.geo?.country || "Location event"
+        })),
+        "No tracked location records available."
+      );
+
+      const settings =
+        data.settings && typeof data.settings === "object"
+          ? data.settings.data || data.settings
+          : {};
+
+      const settingRows = Object.entries(settings)
+        .slice(0, 3)
+        .map(([key, value]) => ({
+          primary: key,
+          secondary:
+            typeof value === "boolean"
+              ? (value ? "Enabled" : "Disabled")
+              : safeText(value)
+        }));
+
+      renderSampleCard(
+        "sample-settings",
+        "Settings",
+        "fa-cog",
+        "settings.html",
+        settingRows,
+        "Open settings to manage platform configuration."
+      );
+    }
+
+    async function updateDashboard() {
+      const endpointList = [
+        ["users", "/admin/users"],
+        ["products", "/admin/products"],
+        ["combos", "/admin/combos"],
+        ["tasks", "/admin/tasks"],
+        ["transactions", "/admin/transactions"],
+        ["withdrawals", "/admin/withdrawals"],
+        ["notifications", "/admin/notifications"],
+        ["trackedClicks", "/admin/tracked-clicks?limit=3"],
+        ["serviceLinks", "/admin/service-links"],
+        ["settings", "/admin/settings"]
+      ];
+
+      const results = await Promise.all(
+        endpointList.map(async ([key, url]) => [
+          key,
+          await fetchJson(url)
+        ])
+      );
+
+      const data = Object.fromEntries(results);
+
+      const users = asArray(data.users);
+      const products = asArray(data.products);
+      const tasks = asArray(data.tasks, ["items"]);
+      const withdrawals = asArray(data.withdrawals);
+
+      document.getElementById("totalUsers").textContent =
+        data.users && typeof data.users.count === "number"
+          ? data.users.count
+          : users.length || "0";
+
+      document.getElementById("totalProducts").textContent =
+        data.products && typeof data.products.count === "number"
+          ? data.products.count
+          : products.length || "0";
+
+      const activeTaskCount = tasks.filter(task =>
+        !["completed", "cancelled", "canceled"].includes(
+          String(task.status || "").toLowerCase()
+        )
+      ).length;
+
+      document.getElementById("activeTasks").textContent =
+        data.tasks && typeof data.tasks.count === "number"
+          ? data.tasks.count
+          : activeTaskCount;
+
+      const pendingCount = withdrawals.filter(withdrawal =>
+        ["pending", "reviewing"].includes(
+          String(withdrawal.status || "Pending").toLowerCase()
+        )
+      ).length;
+
+      document.getElementById("pendingWithdrawals").textContent =
+        data.withdrawals && typeof data.withdrawals.count === "number"
+          ? data.withdrawals.count
+          : pendingCount;
+
+      buildDashboardSamples(data);
+      renderCharts();
+    }
 
     async function fetchAllUsersForAppbar() {
-      try {
-        const response = await fetch("/admin/users", {
-          headers: {
-            "x-admin-token": localStorage.getItem("adminToken")
-          }
-        });
-
-        if (response.ok) {
-          _appbarUsersCache = await response.json();
-        } else {
-          _appbarUsersCache = [];
-        }
-      } catch (error) {
-        _appbarUsersCache = [];
-      }
+      const data = await fetchJson("/admin/users");
+      appbarUsersCache = asArray(data);
     }
 
     function onAppbarUserInput() {
       const query = document
         .getElementById("appbarUserSearch")
-        .value.trim()
+        .value
+        .trim()
         .toLowerCase();
 
       const list = document.getElementById("appbarAutocomplete");
@@ -836,21 +1086,23 @@
         return;
       }
 
-      const matches = _appbarUsersCache.filter(function (user) {
-        if (!user || !user.username) return false;
-
-        return (
-          user.username.toLowerCase().includes(query) ||
-          (user.phone && String(user.phone).includes(query))
-        );
-      }).slice(0, 30);
+      const matches = appbarUsersCache
+        .filter(user =>
+          user &&
+          user.username &&
+          (
+            user.username.toLowerCase().includes(query) ||
+            String(user.phone || "").includes(query)
+          )
+        )
+        .slice(0, 30);
 
       renderAppbarAutocomplete(matches);
     }
 
     function renderAppbarAutocomplete(matches) {
       const list = document.getElementById("appbarAutocomplete");
-      list.innerHTML = "";
+      list.replaceChildren();
 
       if (!matches.length) {
         list.style.display = "none";
@@ -858,21 +1110,21 @@
       }
 
       matches.forEach(function (user) {
-        const item = document.createElement("div");
+        const item = document.createElement("button");
+        item.type = "button";
         item.className = "item";
 
-        const username = document.createElement("div");
+        const username = document.createElement("span");
         username.textContent = user.username;
 
-        const balance = document.createElement("div");
-        balance.textContent = "$" + Number(user.balance || 0).toFixed(2);
+        const balance = document.createElement("span");
+        balance.textContent =
+          "$" + Number(user.balance || 0).toFixed(2);
 
-        item.appendChild(username);
-        item.appendChild(balance);
-
-        item.onclick = function () {
+        item.append(username, balance);
+        item.addEventListener("click", function () {
           selectUserFromAppbar(user.username);
-        };
+        });
 
         list.appendChild(item);
       });
@@ -886,21 +1138,17 @@
 
         const query = document
           .getElementById("appbarUserSearch")
-          .value.trim();
+          .value
+          .trim();
 
         if (!query) return;
 
-        const exact = _appbarUsersCache.find(function (user) {
-          return user.username === query;
-        });
+        const exact = appbarUsersCache.find(user =>
+          user.username &&
+          user.username.toLowerCase() === query.toLowerCase()
+        );
 
-        if (exact) {
-          selectUserFromAppbar(exact.username);
-          return;
-        }
-
-        showIframePage("users.html#user=" + encodeURIComponent(query));
-        document.getElementById("appbarAutocomplete").style.display = "none";
+        selectUserFromAppbar(exact ? exact.username : query);
       } else if (event.key === "Escape") {
         document.getElementById("appbarAutocomplete").style.display = "none";
       }
@@ -909,20 +1157,243 @@
     function selectUserFromAppbar(username) {
       if (!username) return;
 
-      showIframePage("users.html#user=" + encodeURIComponent(username));
+      setActivePage("users.html");
+      showIframePage(
+        "users.html#user=" + encodeURIComponent(username)
+      );
+
       document.getElementById("appbarAutocomplete").style.display = "none";
       document.getElementById("appbarUserSearch").value = "";
+      closeSidebarOnMobile();
     }
 
     document.addEventListener("click", function (event) {
       const wrap = document.getElementById("appbarSearchWrap");
 
-      if (!wrap.contains(event.target)) {
+      if (wrap && !wrap.contains(event.target)) {
         document.getElementById("appbarAutocomplete").style.display = "none";
       }
     });
 
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+
+      const dark = document.body.classList.contains("dark");
+      const gridColor = dark
+        ? "rgba(255,255,255,0.07)"
+        : "rgba(23,35,46,0.08)";
+      const textColor = dark ? "#a6b3bf" : "#697786";
+
+      const usersCanvas = document.getElementById("chartUsers");
+      const revenueCanvas = document.getElementById("chartRevenue");
+
+      if (chartUsersInstance) chartUsersInstance.destroy();
+      if (chartRevenueInstance) chartRevenueInstance.destroy();
+
+      chartUsersInstance = new Chart(usersCanvas, {
+        type: "line",
+        data: {
+          labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+          datasets: [{
+            label: "Users",
+            data: [12, 15, 18, 21],
+            borderColor: "#13785c",
+            backgroundColor: "rgba(19,120,92,0.10)",
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+            pointBackgroundColor: "#13785c"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              border: { display: false },
+              ticks: { color: textColor },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              ticks: { color: textColor },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+
+      chartRevenueInstance = new Chart(revenueCanvas, {
+        type: "bar",
+        data: {
+          labels: ["Jan", "Feb", "Mar", "Apr"],
+          datasets: [{
+            label: "Revenue",
+            data: [1200, 1400, 1800, 2100],
+            backgroundColor: "#13785c",
+            borderRadius: 7,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              border: { display: false },
+              ticks: { color: textColor },
+              grid: { display: false }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              ticks: { color: textColor },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    (function initializeAddUserModal() {
+      const openButton = document.getElementById("openAddUserBtn");
+      const modal = document.getElementById("addUserModal");
+      const closeButton = document.getElementById("closeAddUserModal");
+      const cancelButton = document.getElementById("au_cancel");
+      const form = document.getElementById("addUserForm");
+      const message = document.getElementById("au_msg");
+      const saveButton = document.getElementById("au_save");
+
+      function showModal() {
+        message.textContent = "";
+        modal.style.display = "flex";
+        modal.setAttribute("aria-hidden", "false");
+        document.getElementById("au_username").focus();
+      }
+
+      function hideModal() {
+        modal.style.display = "none";
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      openButton.addEventListener("click", showModal);
+      closeButton.addEventListener("click", hideModal);
+      cancelButton.addEventListener("click", hideModal);
+
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) hideModal();
+      });
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const adminToken = localStorage.getItem("adminToken");
+        const username = document.getElementById("au_username").value.trim();
+        const phone = document.getElementById("au_phone").value.trim();
+        const loginPassword = document.getElementById("au_loginPassword").value;
+        const withdrawPassword = document.getElementById("au_withdrawPassword").value;
+        const inviteCode = document.getElementById("au_inviteCode").value.trim();
+        const referredBy = document.getElementById("au_referredBy").value.trim();
+
+        if (!adminToken || !username || !phone || !loginPassword || !withdrawPassword) {
+          message.style.color = "var(--danger)";
+          message.textContent = "Please fill all required fields.";
+          return;
+        }
+
+        saveButton.disabled = true;
+        message.style.color = "var(--muted)";
+        message.textContent = "Creating account...";
+
+        try {
+          const createResponse = await fetch("/admin/users", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-token": adminToken
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              username,
+              phone,
+              vipLevel: 1,
+              balance: 0
+            })
+          });
+
+          const createBody = await createResponse.json().catch(() => ({}));
+
+          if (!createResponse.ok || createBody.success === false) {
+            throw new Error(
+              createBody.message ||
+              "Could not create user (HTTP " + createResponse.status + ")"
+            );
+          }
+
+          const updates = {
+            loginPassword,
+            withdrawPassword
+          };
+
+          if (inviteCode) updates.inviteCode = inviteCode;
+          if (referredBy) updates.referredBy = referredBy;
+
+          const updateResponse = await fetch(
+            "/admin/user/" + encodeURIComponent(username),
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "x-admin-token": adminToken
+              },
+              credentials: "include",
+              body: JSON.stringify({
+                action: "edit",
+                updates
+              })
+            }
+          );
+
+          const updateBody = await updateResponse.json().catch(() => ({}));
+
+          if (!updateResponse.ok || updateBody.success === false) {
+            throw new Error(
+              updateBody.message ||
+              "User created but details could not be updated."
+            );
+          }
+
+          message.style.color = "var(--success)";
+          message.textContent = "Training account created and linked.";
+
+          showToast("User created.");
+          form.reset();
+
+          await fetchAllUsersForAppbar();
+          await updateDashboard();
+
+          setTimeout(hideModal, 700);
+        } catch (error) {
+          console.error("[admin] Add user error:", error);
+          message.style.color = "var(--danger)";
+          message.textContent = error.message || "Unable to create user.";
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+    })();
+
+    applyDarkMode(
+      localStorage.getItem("adminDarkMode") === "true"
+    );
+    setActivePage("dashboard");
     syncIframeDarkMode();
+
+    updateDashboard();
+    fetchAllUsersForAppbar();
   </script>
 </body>
 </html>
