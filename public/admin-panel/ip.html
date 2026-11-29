@@ -1,431 +1,1440 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Geo Locations / Tracked Clicks — Admin</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="UTF-8" />
+  <title>Geo Locations · Digital-Blitz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
   <style>
-    /* Theme variables: dark by default, override when .light on <body> */
     :root {
-      --bg-0: #071226;
-      --bg-1: #0b1220;
-      --panel: #071226;
-      --card: #07202b;
-      --muted: #9fb0c9;
-      --accent: #0f62ff;
-      --text: #e6eef8;
-      --danger: #e55353;
-      --row-alt: #071528;
-      --border: #0f2636;
-      --card-shadow: 0 8px 30px rgba(0,0,0,0.5);
-      --header-bg: linear-gradient(90deg,#f8fafc,#ffffff);
+      --page-bg: #f3f6f8;
+      --panel-bg: #ffffff;
+      --panel-soft: #f8fafb;
+      --text: #17232e;
+      --muted: #697786;
+      --line: #dde5ea;
+      --primary: #13785c;
+      --primary-hover: #0f624a;
+      --primary-soft: #e8f3ef;
+      --danger: #c83d32;
+      --danger-soft: #fcedeb;
+      --shadow: 0 12px 36px rgba(24, 42, 54, 0.08);
     }
 
-    body.light {
-      --bg-0: #f4f6fb;
-      --bg-1: #ffffff;
-      --panel: #ffffff;
-      --card: #ffffff;
-      --muted: #475569;
-      --accent: #1565c0;
-      --text: #0b1724;
-      --danger: #b91c1c;
-      --row-alt: #f8fafc;
-      --border: #e6eef6;
-      --card-shadow: 0 6px 18px rgba(11,22,34,0.06);
+    html.dark,
+    body.dark {
+      --page-bg: #0f1720;
+      --panel-bg: #18232d;
+      --panel-soft: #111c26;
+      --text: #edf3f6;
+      --muted: #9daaba;
+      --line: #293947;
+      --primary: #55d0a6;
+      --primary-hover: #70ddb8;
+      --primary-soft: rgba(85, 208, 166, 0.12);
+      --danger: #ff9187;
+      --danger-soft: rgba(255, 145, 135, 0.12);
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
     }
 
-    html,body { height:100%; margin:0; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg-0); color:var(--text); }
-    .wrap { max-width:1200px; margin:18px auto; padding:18px; background:var(--panel); border-radius:8px; box-shadow: var(--card-shadow); }
-    h1 { margin:0 0 12px 0; color:var(--text); font-size:20px;}
-    .controls { display:flex; gap:10px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
-    input[type="text"], select, input[type="date"], input[type="number"] {
-      padding:8px 10px; border-radius:6px; border:1px solid var(--border); background:var(--bg-1); color:var(--text); min-width:120px;
+    * {
+      box-sizing: border-box;
     }
-    button { background:var(--accent); color:#fff; border:0; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:600; }
-    button.secondary { background:transparent; border:1px solid var(--border); color:var(--text); }
-    button.ghost { background:transparent; color:var(--text); border:1px dashed var(--border); padding:6px 10px; }
-    .results { margin-top:12px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
-    th, td { padding:10px 8px; border-bottom:1px solid var(--border); vertical-align:top; text-align:left; }
-    th { background:var(--bg-1); color:var(--muted); position: sticky; top:0; z-index:2; }
-    tr:nth-child(even) td { background:var(--row-alt); }
-    .small { font-size:12px; color:var(--muted); }
-    .nowrap { white-space:nowrap; }
-    .empty { padding:40px; text-align:center; color:var(--muted); }
-    a.map-link { color:var(--accent); text-decoration:underline; }
-    .pre { font-family: monospace; white-space:pre-wrap; color:var(--text); font-size:12px; }
-    .controls-right { margin-left:auto; display:flex; gap:8px; align-items:center; }
-    .danger { background:var(--danger); }
-    .checkbox-cell { width:38px; text-align:center; }
-    .action-btn { background:transparent; border:1px solid var(--border); color:var(--text); padding:6px 8px; border-radius:6px; cursor:pointer; }
-    .muted { color:var(--muted); }
-    .toolbar { display:flex; gap:8px; align-items:center; }
-    @media (max-width:920px) {
-      .controls { flex-direction:column; align-items:stretch; }
-      input, select { min-width:unset; width:100%; }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--page-bg);
+      font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    input,
+    select,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(19, 120, 92, 0.16);
+      outline-offset: 2px;
+    }
+
+    .main-content {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .dashboard-container {
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .admin-section {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      min-height: 72px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-title {
+      min-width: 180px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .section-title p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      min-width: 0;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      height: 40px;
+      padding: 0 10px;
+      color: var(--text);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    #username {
+      width: 220px;
+    }
+
+    #event {
+      width: 128px;
+    }
+
+    #from,
+    #to {
+      width: 132px;
+    }
+
+    #limit {
+      width: 82px;
+    }
+
+    .action-button,
+    .danger-button,
+    .secondary-button {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+
+    .action-button {
+      color: #ffffff;
+      background: var(--primary);
+      border: 0;
+    }
+
+    .action-button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .secondary-button {
+      color: var(--text);
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+    }
+
+    .secondary-button:hover {
+      background: var(--panel-soft);
+    }
+
+    .danger-button {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid rgba(200, 61, 50, 0.14);
+    }
+
+    .danger-button:hover {
+      filter: brightness(0.97);
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      height: 40px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      color: var(--muted);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .theme-switch input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--primary);
+    }
+
+    .table-wrap {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 0 16px 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th,
+    td {
+      height: 52px;
+      padding: 9px 10px;
+      color: var(--text);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      height: 44px;
+      color: var(--muted);
+      background: var(--panel-bg);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background 140ms ease;
+    }
+
+    tbody tr:hover {
+      background: var(--panel-soft);
+    }
+
+    .checkbox-cell {
+      width: 44px;
+      text-align: center;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .event-name {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .small {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .map-link {
+      display: inline-block;
+      margin-top: 5px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .map-link:hover {
+      text-decoration: underline;
+    }
+
+    .user-agent {
+      max-width: 320px;
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .row-delete {
+      min-height: 34px;
+      padding: 0 9px;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid rgba(200, 61, 50, 0.14);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .empty {
+      display: grid;
+      width: 100%;
+      min-height: 260px;
+      flex: 1 1 auto;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .loading-spinner {
+      width: 24px;
+      height: 24px;
+      margin: 0 auto 10px;
+      border: 3px solid var(--line);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 1100px) {
+      .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      #username {
+        width: 200px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-container {
+        padding: 12px;
+      }
+
+      .section-header {
+        min-height: 62px;
+        padding: 12px;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      #username,
+      #event,
+      #from,
+      #to,
+      #limit {
+        width: 100%;
+      }
+
+      .action-button,
+      .secondary-button,
+      .danger-button,
+      .theme-switch {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .theme-switch {
+        display: flex;
+      }
+
+      .table-wrap {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
     }
   </style>
 </head>
+
 <body>
-  <div class="wrap" id="wrap">
-    <h1>Tracked Clicks / Login Audit</h1>
+  <div class="main-content">
+    <main class="dashboard-container">
+      <section class="admin-section">
+        <div class="section-header">
+          <div class="section-title">
+            <h2>Tracked Clicks</h2>
+            <p>Login and registration location audit</p>
+          </div>
 
-    <div class="controls">
-      <input id="username" list="usersList" type="text" placeholder="Filter by username (leave empty for all)" style="min-width:180px" />
-      <datalist id="usersList"></datalist>
+          <div class="toolbar">
+            <input
+              id="username"
+              list="usersList"
+              type="text"
+              placeholder="Filter by username"
+            />
 
-      <select id="event">
-        <option value="">All events</option>
-        <option value="login">login</option>
-        <option value="register">register</option>
-      </select>
+            <datalist id="usersList"></datalist>
 
-      <input id="from" type="date" placeholder="from" />
-      <input id="to" type="date" placeholder="to" />
+            <select id="event">
+              <option value="">All events</option>
+              <option value="login">Login</option>
+              <option value="register">Register</option>
+            </select>
 
-      <input id="limit" type="number" min="1" max="1000" placeholder="Limit" value="200" style="width:110px" />
+            <input id="from" type="date" aria-label="From date" />
+            <input id="to" type="date" aria-label="To date" />
 
-      <div class="controls-right toolbar">
-        <button id="refresh">Refresh</button>
-        <button id="export" class="secondary">Export CSV</button>
-        <button id="bulkDelete" class="danger" title="Delete selected entries">Delete Selected</button>
-        <div style="width:8px"></div>
-        <label style="display:flex;align-items:center;gap:8px;">
-          <input id="themeToggle" type="checkbox" /> Dark mode
-        </label>
-      </div>
+            <input
+              id="limit"
+              type="number"
+              min="1"
+              max="1000"
+              value="200"
+              aria-label="Record limit"
+            />
 
-      <div style="flex-basis:100%"></div>
+            <button id="refresh" class="action-button" type="button">
+              <i class="fa fa-arrows-rotate"></i>
+              Refresh
+            </button>
 
-      <div class="small">Data comes directly from the loginaudit collection (server-side canonical records). Select rows to delete single or bulk entries.</div>
-    </div>
+            <button id="export" class="secondary-button" type="button">
+              <i class="fa fa-download"></i>
+              Export
+            </button>
 
-    <div id="results" class="results">
-      <div class="empty">Press Refresh to load tracked clicks.</div>
-    </div>
+            <button
+              id="bulkDelete"
+              class="danger-button"
+              type="button"
+              title="Delete selected entries"
+            >
+              <i class="fa fa-trash"></i>
+              Delete
+            </button>
+
+            <label class="theme-switch">
+              <input id="themeToggle" type="checkbox" />
+              <span>Dark mode</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="results" class="table-wrap">
+          <div class="empty">
+            <div>
+              <div class="loading-spinner"></div>
+              Loading tracked clicks
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script>
-    // Admin token (same approach used in users page)
-    const ADMIN_TOKEN = localStorage.getItem('adminToken');
+    const ADMIN_TOKEN =
+      localStorage.getItem("adminToken");
+
     if (!ADMIN_TOKEN) {
-      alert('Access denied. Please login to the admin panel.');
-      location.href = '/admin-panel/login.html';
+      alert(
+        "Access denied. Please login to the admin panel."
+      );
+
+      window.location.href =
+        "/admin-panel/login.html";
     }
 
-    const resultsEl = document.getElementById('results');
-    const usersDatalist = document.getElementById('usersList');
-    const refreshBtn = document.getElementById('refresh');
-    const exportBtn = document.getElementById('export');
-    const bulkDeleteBtn = document.getElementById('bulkDelete');
-    const themeToggle = document.getElementById('themeToggle');
+    const resultsEl =
+      document.getElementById("results");
 
-    // Track selected ids for bulk delete
+    const usersDatalist =
+      document.getElementById("usersList");
+
+    const refreshButton =
+      document.getElementById("refresh");
+
+    const exportButton =
+      document.getElementById("export");
+
+    const bulkDeleteButton =
+      document.getElementById("bulkDelete");
+
+    const themeToggle =
+      document.getElementById("themeToggle");
+
     let selectedIds = new Set();
     let currentItems = [];
 
-    // Helper: set theme based on localStorage value or system
-    function initTheme() {
-      const prefer = localStorage.getItem('adminTheme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'dark');
-      applyTheme(prefer);
-      themeToggle.checked = (prefer === 'dark');
-      // Listen for user toggles (this toggle only controls this page)
-      themeToggle.addEventListener('change', () => {
-        const theme = themeToggle.checked ? 'dark' : 'light';
-        localStorage.setItem('adminTheme', theme);
-        applyTheme(theme);
-      });
-      // Sync across tabs
-      window.addEventListener('storage', (ev) => {
-        if (ev.key === 'adminTheme') applyTheme(ev.newValue || 'dark');
-      });
-    }
-    function applyTheme(theme) {
-      if (theme === 'light') document.body.classList.add('light');
-      else document.body.classList.remove('light');
+    function applyTheme() {
+      const saved =
+        localStorage.getItem("adminDarkMode");
+
+      const dark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : window.matchMedia &&
+              window.matchMedia(
+                "(prefers-color-scheme: dark)"
+              ).matches;
+
+      document.documentElement.classList.toggle(
+        "dark",
+        dark
+      );
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+
+      if (themeToggle) {
+        themeToggle.checked = dark;
+      }
     }
 
-    // Populate users datalist (reuses /admin/users same as users page)
+    function initializeTheme() {
+      applyTheme();
+
+      themeToggle.addEventListener(
+        "change",
+        function () {
+          const dark =
+            themeToggle.checked;
+
+          localStorage.setItem(
+            "adminDarkMode",
+            dark ? "true" : "false"
+          );
+
+          applyTheme();
+        }
+      );
+
+      window.addEventListener(
+        "storage",
+        function (event) {
+          if (
+            event.key === "adminDarkMode"
+          ) {
+            applyTheme();
+          }
+        }
+      );
+
+      window.addEventListener(
+        "message",
+        function (event) {
+          if (
+            event.data &&
+            event.data.type === "setDarkMode"
+          ) {
+            localStorage.setItem(
+              "adminDarkMode",
+              event.data.enable
+                ? "true"
+                : "false"
+            );
+
+            applyTheme();
+          }
+        }
+      );
+    }
+
     async function fetchUsersForDatalist() {
       try {
-        const res = await fetch('/admin/users', { headers: { 'x-admin-token': ADMIN_TOKEN } });
-        if (!res.ok) return;
-        const users = await res.json();
+        const response =
+          await fetch("/admin/users", {
+            headers: {
+              "x-admin-token":
+                ADMIN_TOKEN
+            }
+          });
+
+        if (!response.ok) return;
+
+        const users =
+          await response.json();
+
+        usersDatalist.innerHTML = "";
+
         if (Array.isArray(users)) {
-          usersDatalist.innerHTML = '';
-          users.forEach(u => {
-            const opt = document.createElement('option');
-            opt.value = u.username || '';
-            usersDatalist.appendChild(opt);
+          users.forEach(function (user) {
+            const option =
+              document.createElement("option");
+
+            option.value =
+              user.username || "";
+
+            usersDatalist.appendChild(
+              option
+            );
           });
         }
-      } catch (e) { /* ignore */ }
+      } catch (error) {}
     }
 
-    // Build query and fetch tracked clicks
     async function fetchData() {
-      resultsEl.innerHTML = '<div class="empty">Loading…</div>';
-      const username = document.getElementById('username').value.trim();
-      const event = document.getElementById('event').value;
-      const from = document.getElementById('from').value;
-      const to = document.getElementById('to').value;
-      const limit = Number(document.getElementById('limit').value) || 200;
+      resultsEl.innerHTML =
+        '<div class="empty"><div><div class="loading-spinner"></div>Loading tracked clicks</div></div>';
 
-      const qs = new URLSearchParams();
-      if (username) qs.set('username', username);
-      if (event) qs.set('event', event);
-      if (from) qs.set('from', from);
-      if (to) qs.set('to', to);
-      if (limit) qs.set('limit', String(limit));
+      const username =
+        document
+          .getElementById("username")
+          .value
+          .trim();
+
+      const event =
+        document
+          .getElementById("event")
+          .value;
+
+      const from =
+        document
+          .getElementById("from")
+          .value;
+
+      const to =
+        document
+          .getElementById("to")
+          .value;
+
+      const limit =
+        Number(
+          document
+            .getElementById("limit")
+            .value
+        ) || 200;
+
+      const query =
+        new URLSearchParams();
+
+      if (username) {
+        query.set("username", username);
+      }
+
+      if (event) {
+        query.set("event", event);
+      }
+
+      if (from) {
+        query.set("from", from);
+      }
+
+      if (to) {
+        query.set("to", to);
+      }
+
+      if (limit) {
+        query.set(
+          "limit",
+          String(limit)
+        );
+      }
 
       try {
-        const res = await fetch('/admin/tracked-clicks?' + qs.toString(), {
-          headers: { 'x-admin-token': ADMIN_TOKEN }
-        });
-        if (!res.ok) {
-          const text = await res.text().catch(()=>res.statusText);
-          resultsEl.innerHTML = `<div class="empty">No data found or error: ${escapeHtml(text || res.statusText)}</div>`;
+        const response =
+          await fetch(
+            "/admin/tracked-clicks?" +
+              query.toString(),
+            {
+              headers: {
+                "x-admin-token":
+                  ADMIN_TOKEN
+              }
+            }
+          );
+
+        if (!response.ok) {
+          const text =
+            await response
+              .text()
+              .catch(function () {
+                return response.statusText;
+              });
+
+          resultsEl.innerHTML =
+            '<div class="empty">' +
+            escapeHtml(
+              text || "Unable to load records"
+            ) +
+            "</div>";
+
           return;
         }
-        const j = await res.json();
-        if (!j || !j.success || !Array.isArray(j.data)) {
-          resultsEl.innerHTML = `<div class="empty">No data found or error: ${j && j.message ? escapeHtml(j.message) : 'unexpected response'}</div>`;
+
+        const result =
+          await response.json();
+
+        if (
+          !result ||
+          !result.success ||
+          !Array.isArray(result.data)
+        ) {
+          resultsEl.innerHTML =
+            '<div class="empty">' +
+            escapeHtml(
+              result && result.message
+                ? result.message
+                : "No records found"
+            ) +
+            "</div>";
+
           return;
         }
-        currentItems = j.data;
+
+        currentItems =
+          result.data;
+
         selectedIds.clear();
-        renderTable(j.data);
-      } catch (err) {
-        resultsEl.innerHTML = `<div class="empty">Request failed: ${escapeHtml(String(err))}</div>`;
+
+        renderTable(
+          result.data
+        );
+      } catch (error) {
+        resultsEl.innerHTML =
+          '<div class="empty">Request failed: ' +
+          escapeHtml(
+            String(error)
+          ) +
+          "</div>";
       }
     }
 
     function renderTable(items) {
       if (!items.length) {
-        resultsEl.innerHTML = '<div class="empty">No entries found</div>';
+        resultsEl.innerHTML =
+          '<div class="empty">No entries found</div>';
+
         return;
       }
 
-      const rows = items.map(it => {
-        const id = it._id || it.id || '';
-        const checked = selectedIds.has(String(id)) ? 'checked' : '';
-        const geo = it.geo || {};
-        const location = [geo.city, geo.regionName, geo.country].filter(Boolean).join(', ');
-        let mapLink = '';
-        if (geo && typeof geo.lat === 'number' && typeof geo.lon === 'number') {
-          mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(geo.lat + ',' + geo.lon)}`;
-        } else if (geo && geo.query) {
-          mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(geo.query)}`;
-        } else if (it.ip) {
-          mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.ip)}`;
-        }
+      const rows =
+        items
+          .map(function (item) {
+            const id =
+              item._id ||
+              item.id ||
+              "";
 
-        return `
-          <tr data-id="${escapeHtml(String(id))}">
-            <td class="checkbox-cell"><input type="checkbox" class="row-checkbox" data-id="${escapeHtml(String(id))}" ${checked} /></td>
-            <td style="width:160px">
-              <strong>${escapeHtml(it.event || '')}</strong>
-              <div class="small">${escapeHtml(it.createdAt || '')}</div>
-            </td>
-            <td style="width:160px">
-              <strong>${escapeHtml(it.username || '')}</strong>
-              <div class="small">id: ${escapeHtml(it.userId || '')}</div>
-            </td>
-            <td class="nowrap" style="width:140px">
-              ${escapeHtml(it.ip || '')}
-              ${mapLink ? `<div><a class="map-link" href="${mapLink}" target="_blank">map</a></div>` : ''}
-            </td>
-            <td>
-              ${escapeHtml(location)}<div class="small">${escapeHtml(geo.isp || '')}</div>
-            </td>
-            <td style="width:320px" class="pre">${escapeHtml(it.userAgent || '')}</td>
-            <td style="width:120px" class="nowrap">
-              <button class="action-btn" data-action="delete" data-id="${escapeHtml(String(id))}">Delete</button>
-            </td>
-          </tr>
+            const checked =
+              selectedIds.has(
+                String(id)
+              )
+                ? "checked"
+                : "";
+
+            const geo =
+              item.geo || {};
+
+            const location =
+              [
+                geo.city,
+                geo.regionName,
+                geo.country
+              ]
+                .filter(Boolean)
+                .join(", ");
+
+            let mapLink = "";
+
+            if (
+              geo &&
+              typeof geo.lat === "number" &&
+              typeof geo.lon === "number"
+            ) {
+              mapLink =
+                "https://www.google.com/maps/search/?api=1&query=" +
+                encodeURIComponent(
+                  geo.lat +
+                    "," +
+                    geo.lon
+                );
+            } else if (
+              geo &&
+              geo.query
+            ) {
+              mapLink =
+                "https://www.google.com/maps/search/?api=1&query=" +
+                encodeURIComponent(
+                  geo.query
+                );
+            } else if (
+              item.ip
+            ) {
+              mapLink =
+                "https://www.google.com/maps/search/?api=1&query=" +
+                encodeURIComponent(
+                  item.ip
+                );
+            }
+
+            return `
+              <tr data-id="${escapeHtml(String(id))}">
+                <td class="checkbox-cell">
+                  <input
+                    type="checkbox"
+                    class="row-checkbox"
+                    data-id="${escapeHtml(String(id))}"
+                    ${checked}
+                  />
+                </td>
+
+                <td class="nowrap">
+                  <span class="event-name">
+                    ${escapeHtml(item.event || "")}
+                  </span>
+                  <div class="small">
+                    ${escapeHtml(item.createdAt || "")}
+                  </div>
+                </td>
+
+                <td class="nowrap">
+                  <strong>
+                    ${escapeHtml(item.username || "")}
+                  </strong>
+                  <div class="small">
+                    ID: ${escapeHtml(item.userId || "")}
+                  </div>
+                </td>
+
+                <td class="nowrap">
+                  ${escapeHtml(item.ip || "")}
+                  ${
+                    mapLink
+                      ? '<div><a class="map-link" href="' +
+                        mapLink +
+                        '" target="_blank" rel="noopener">View map</a></div>'
+                      : ""
+                  }
+                </td>
+
+                <td>
+                  ${escapeHtml(location)}
+                  <div class="small">
+                    ${escapeHtml(geo.isp || "")}
+                  </div>
+                </td>
+
+                <td>
+                  <div class="user-agent">
+                    ${escapeHtml(item.userAgent || "")}
+                  </div>
+                </td>
+
+                <td class="nowrap">
+                  <button
+                    class="row-delete"
+                    type="button"
+                    data-action="delete"
+                    data-id="${escapeHtml(String(id))}"
+                  >
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+      resultsEl.innerHTML =
+        `
+          <table>
+            <thead>
+              <tr>
+                <th class="checkbox-cell">
+                  <input id="selectAll" type="checkbox" />
+                </th>
+                <th>Event / Time</th>
+                <th>User</th>
+                <th>IP Address</th>
+                <th>Location / ISP</th>
+                <th>User Agent</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
         `;
-      }).join('');
 
-      resultsEl.innerHTML = `
-        <table>
-          <thead><tr>
-            <th class="checkbox-cell"><input id="selectAll" type="checkbox" /></th>
-            <th style="width:160px">Event / Time</th>
-            <th style="width:160px">User</th>
-            <th style="width:140px">IP</th>
-            <th>Location / ISP</th>
-            <th style="width:320px">User Agent</th>
-            <th style="width:120px">Actions</th>
-          </tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
+      document
+        .querySelectorAll(".row-checkbox")
+        .forEach(function (checkbox) {
+          checkbox.addEventListener(
+            "change",
+            function (event) {
+              const id =
+                event.target.dataset.id;
 
-      // Wire up row checkbox events
-      document.querySelectorAll('.row-checkbox').forEach(cb => {
-        cb.addEventListener('change', (e) => {
-          const id = e.target.dataset.id;
-          if (e.target.checked) selectedIds.add(String(id));
-          else selectedIds.delete(String(id));
-          updateSelectAllCheckbox();
+              if (
+                event.target.checked
+              ) {
+                selectedIds.add(
+                  String(id)
+                );
+              } else {
+                selectedIds.delete(
+                  String(id)
+                );
+              }
+
+              updateSelectAllCheckbox();
+            }
+          );
         });
-      });
 
-      // Wire up delete buttons
-      document.querySelectorAll('button[data-action="delete"]').forEach(btn => {
-        btn.addEventListener('click', async (e) => {
-          const id = e.target.dataset.id;
-          if (!id) return;
-          if (!confirm('Delete this tracked-click record?')) return;
-          await deleteSingle(String(id));
-        });
-      });
+      document
+        .querySelectorAll(
+          'button[data-action="delete"]'
+        )
+        .forEach(function (button) {
+          button.addEventListener(
+            "click",
+            async function (event) {
+              const id =
+                event.currentTarget
+                  .dataset.id;
 
-      // SelectAll
-      document.getElementById('selectAll').checked = areAllVisibleSelected();
-      document.getElementById('selectAll').addEventListener('change', (e) => {
-        const checked = e.target.checked;
-        document.querySelectorAll('.row-checkbox').forEach(cb => {
-          cb.checked = checked;
-          const id = cb.dataset.id;
-          if (checked) selectedIds.add(String(id));
-          else selectedIds.delete(String(id));
+              if (!id) return;
+
+              if (
+                !confirm(
+                  "Delete this tracked-click record?"
+                )
+              ) {
+                return;
+              }
+
+              await deleteSingle(
+                String(id)
+              );
+            }
+          );
         });
-      });
+
+      const selectAll =
+        document
+          .getElementById("selectAll");
+
+      selectAll.checked =
+        areAllVisibleSelected();
+
+      selectAll.addEventListener(
+        "change",
+        function (event) {
+          document
+            .querySelectorAll(
+              ".row-checkbox"
+            )
+            .forEach(function (
+              checkbox
+            ) {
+              checkbox.checked =
+                event.target.checked;
+
+              const id =
+                checkbox.dataset.id;
+
+              if (
+                event.target
+                  .checked
+              ) {
+                selectedIds.add(
+                  String(id)
+                );
+              } else {
+                selectedIds.delete(
+                  String(id)
+                );
+              }
+            });
+        }
+      );
     }
 
     function areAllVisibleSelected() {
-      const ids = Array.from(document.querySelectorAll('.row-checkbox')).map(cb => cb.dataset.id);
-      if (!ids.length) return false;
-      return ids.every(id => selectedIds.has(String(id)));
+      const checkboxes =
+        Array.from(
+          document.querySelectorAll(
+            ".row-checkbox"
+          )
+        );
+
+      if (!checkboxes.length) {
+        return false;
+      }
+
+      return checkboxes.every(
+        function (checkbox) {
+          return selectedIds.has(
+            String(
+              checkbox.dataset.id
+            )
+          );
+        }
+      );
     }
 
     function updateSelectAllCheckbox() {
-      const selAll = document.getElementById('selectAll');
-      selAll.checked = areAllVisibleSelected();
+      const selectAll =
+        document
+          .getElementById("selectAll");
+
+      if (selectAll) {
+        selectAll.checked =
+          areAllVisibleSelected();
+      }
     }
 
-    // Delete single tracked-click by id. Calls server DELETE endpoint /admin/tracked-clicks/:id
     async function deleteSingle(id) {
       try {
-        const res = await fetch('/admin/tracked-clicks/' + encodeURIComponent(id), {
-          method: 'DELETE',
-          headers: { 'x-admin-token': ADMIN_TOKEN }
-        });
-        const body = await res.json().catch(()=>({}));
-        if (!res.ok) {
-          alert('Delete failed: ' + (body.message || res.statusText));
+        const response =
+          await fetch(
+            "/admin/tracked-clicks/" +
+              encodeURIComponent(id),
+            {
+              method: "DELETE",
+              headers: {
+                "x-admin-token":
+                  ADMIN_TOKEN
+              }
+            }
+          );
+
+        const body =
+          await response
+            .json()
+            .catch(function () {
+              return {};
+            });
+
+        if (
+          !response.ok
+        ) {
+          alert(
+            "Delete failed: " +
+              (
+                body.message ||
+                response.statusText
+              )
+          );
+
           return;
         }
-        // remove from selectedIds and re-fetch or remove row DOM
-        selectedIds.delete(String(id));
-        // Remove row visually
-        const row = resultsEl.querySelector(`tr[data-id="${CSS.escape(String(id))}"]`);
-        if (row) row.remove();
-        showTemporaryMessage('Deleted 1 record');
-      } catch (err) {
-        alert('Delete failed: ' + String(err));
+
+        selectedIds.delete(
+          String(id)
+        );
+
+        const row =
+          resultsEl.querySelector(
+            'tr[data-id="' +
+              CSS.escape(
+                String(id)
+              ) +
+              '"]'
+          );
+
+        if (row) {
+          row.remove();
+        }
+
+        showTemporaryMessage(
+          "Deleted 1 record"
+        );
+      } catch (error) {
+        alert(
+          "Delete failed: " +
+            String(error)
+        );
       }
     }
 
-    // Bulk delete selectedIds using POST /admin/tracked-clicks/bulk-delete with { ids: [] }
     async function bulkDeleteSelected() {
-      if (!selectedIds.size) { alert('No entries selected'); return; }
-      if (!confirm(`Delete ${selectedIds.size} selected record(s)? This cannot be undone.`)) return;
-      const ids = Array.from(selectedIds);
+      if (
+        !selectedIds.size
+      ) {
+        alert(
+          "No entries selected"
+        );
+
+        return;
+      }
+
+      if (
+        !confirm(
+          "Delete " +
+            selectedIds.size +
+            " selected records?"
+        )
+      ) {
+        return;
+      }
+
+      const ids =
+        Array.from(selectedIds);
+
       try {
-        const res = await fetch('/admin/tracked-clicks/bulk-delete', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN },
-          body: JSON.stringify({ ids })
-        });
-        const body = await res.json().catch(()=>({}));
-        if (!res.ok) {
-          alert('Bulk delete failed: ' + (body.message || res.statusText));
+        const response =
+          await fetch(
+            "/admin/tracked-clicks/bulk-delete",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type":
+                  "application/json",
+                "x-admin-token":
+                  ADMIN_TOKEN
+              },
+              body: JSON.stringify({
+                ids
+              })
+            }
+          );
+
+        const body =
+          await response
+            .json()
+            .catch(function () {
+              return {};
+            });
+
+        if (
+          !response.ok
+        ) {
+          alert(
+            "Bulk delete failed: " +
+              (
+                body.message ||
+                response.statusText
+              )
+          );
+
           return;
         }
-        // Remove rows visually
-        ids.forEach(id => {
-          const row = resultsEl.querySelector(`tr[data-id="${CSS.escape(String(id))}"]`);
-          if (row) row.remove();
-        });
+
+        ids.forEach(
+          function (id) {
+            const row =
+              resultsEl.querySelector(
+                'tr[data-id="' +
+                  CSS.escape(
+                    String(id)
+                  ) +
+                  '"]'
+              );
+
+            if (row) {
+              row.remove();
+            }
+          }
+        );
+
         selectedIds.clear();
-        showTemporaryMessage('Bulk delete completed');
-      } catch (err) {
-        alert('Bulk delete failed: ' + String(err));
+
+        showTemporaryMessage(
+          "Bulk delete completed"
+        );
+      } catch (error) {
+        alert(
+          "Bulk delete failed: " +
+            String(error)
+        );
       }
     }
 
-    // Export CSV (calls export endpoint which exists on server)
     async function exportCsv() {
-      const username = document.getElementById('username').value.trim();
-      const event = document.getElementById('event').value;
-      const from = document.getElementById('from').value;
-      const to = document.getElementById('to').value;
-      const limit = Number(document.getElementById('limit').value) || 1000;
+      const username =
+        document
+          .getElementById("username")
+          .value
+          .trim();
 
-      const qs = new URLSearchParams();
-      if (username) qs.set('username', username);
-      if (event) qs.set('event', event);
-      if (from) qs.set('from', from);
-      if (to) qs.set('to', to);
-      if (limit) qs.set('limit', String(limit));
+      const event =
+        document
+          .getElementById("event")
+          .value;
+
+      const from =
+        document
+          .getElementById("from")
+          .value;
+
+      const to =
+        document
+          .getElementById("to")
+          .value;
+
+      const limit =
+        Number(
+          document
+            .getElementById("limit")
+            .value
+        ) || 1000;
+
+      const query =
+        new URLSearchParams();
+
+      if (username) {
+        query.set(
+          "username",
+          username
+        );
+      }
+
+      if (event) {
+        query.set(
+          "event",
+          event
+        );
+      }
+
+      if (from) {
+        query.set(
+          "from",
+          from
+        );
+      }
+
+      if (to) {
+        query.set(
+          "to",
+          to
+        );
+      }
+
+      if (limit) {
+        query.set(
+          "limit",
+          String(limit)
+        );
+      }
 
       try {
-        const res = await fetch('/admin/tracked-clicks/export?' + qs.toString(), {
-          headers: { 'x-admin-token': ADMIN_TOKEN }
-        });
-        if (!res.ok) {
-          const txt = await res.text().catch(()=>res.statusText);
-          showTemporaryMessage('Export failed: ' + txt);
+        const response =
+          await fetch(
+            "/admin/tracked-clicks/export?" +
+              query.toString(),
+            {
+              headers: {
+                "x-admin-token":
+                  ADMIN_TOKEN
+              }
+            }
+          );
+
+        if (
+          !response.ok
+        ) {
+          const text =
+            await response
+              .text()
+              .catch(function () {
+                return response.statusText;
+              });
+
+          showTemporaryMessage(
+            "Export failed: " +
+              text
+          );
+
           return;
         }
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'tracked_clicks.csv';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
-        showTemporaryMessage('Export ready');
-      } catch (err) {
-        showTemporaryMessage('Export failed: ' + String(err));
+
+        const blob =
+          await response.blob();
+
+        const url =
+          window.URL
+            .createObjectURL(
+              blob
+            );
+
+        const link =
+          document.createElement(
+            "a"
+          );
+
+        link.href =
+          url;
+
+        link.download =
+          "tracked_clicks.csv";
+
+        document.body.appendChild(
+          link
+        );
+
+        link.click();
+
+        link.remove();
+
+        window.URL
+          .revokeObjectURL(
+            url
+          );
+
+        showTemporaryMessage(
+          "Export ready"
+        );
+      } catch (error) {
+        showTemporaryMessage(
+          "Export failed: " +
+            String(error)
+        );
       }
     }
 
-    // Utility to show small message in results area
-    function showTemporaryMessage(m) {
-      const prev = resultsEl.querySelector('.empty');
-      if (prev) prev.textContent = m;
-      else resultsEl.innerHTML = `<div class="empty">${escapeHtml(m)}</div>`;
-      setTimeout(() => {
-        // clear message only if nothing else
-        if ((resultsEl.querySelectorAll('table').length === 0)) resultsEl.innerHTML = '<div class="empty">Press Refresh to load tracked clicks.</div>';
-      }, 2200);
+    function showTemporaryMessage(
+      message
+    ) {
+      const noTable =
+        resultsEl.querySelector(
+          "table"
+        ) === null;
+
+      if (
+        noTable
+      ) {
+        resultsEl.innerHTML =
+          '<div class="empty">' +
+          escapeHtml(message) +
+          "</div>";
+      }
     }
 
-    function escapeHtml(s='') {
-      return String(s || '').replace(/[&<>"']/g, (m)=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    function escapeHtml(
+      value = ""
+    ) {
+      return String(
+        value
+      ).replace(
+        /[&<>"']/g,
+        function (
+          character
+        ) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+          }[
+            character
+          ];
+        }
+      );
     }
 
-    // Wire buttons
-    refreshBtn.addEventListener('click', fetchData);
-    exportBtn.addEventListener('click', exportCsv);
-    bulkDeleteBtn.addEventListener('click', bulkDeleteSelected);
+    refreshButton.addEventListener(
+      "click",
+      fetchData
+    );
 
-    // Init
-    (async function init(){
-      initTheme();
-      await fetchUsersForDatalist();
-      // initial fetch
-      setTimeout(fetchData, 150);
-    })();
+    exportButton.addEventListener(
+      "click",
+      exportCsv
+    );
 
-    // Expose deleteSingle for row event handlers (in case needed)
-    window.deleteTrackedClick = deleteSingle;
+    bulkDeleteButton.addEventListener(
+      "click",
+      bulkDeleteSelected
+    );
+
+    initializeTheme();
+    fetchUsersForDatalist();
+    setTimeout(
+      fetchData,
+      150
+    );
+
+    window.deleteTrackedClick =
+      deleteSingle;
   </script>
 </body>
 </html>
