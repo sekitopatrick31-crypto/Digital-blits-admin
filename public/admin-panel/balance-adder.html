@@ -2,40 +2,410 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Admin - Balance Adder</title>
-  <link rel="stylesheet" href="./styles.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <title>Balance Adder · Digital-Blitz</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
   <style>
+    :root {
+      --page-bg: #f3f6f8;
+      --panel-bg: #ffffff;
+      --panel-soft: #f8fafb;
+      --text: #17232e;
+      --muted: #697786;
+      --line: #dde5ea;
+      --primary: #13785c;
+      --primary-hover: #0f624a;
+      --primary-soft: #e8f3ef;
+      --success: #13785c;
+      --danger: #c83d32;
+      --shadow: 0 12px 36px rgba(24, 42, 54, 0.08);
+    }
+
+    html.dark,
+    body.dark {
+      --page-bg: #0f1720;
+      --panel-bg: #18232d;
+      --panel-soft: #111c26;
+      --text: #edf3f6;
+      --muted: #9daaba;
+      --line: #293947;
+      --primary: #55d0a6;
+      --primary-hover: #70ddb8;
+      --primary-soft: rgba(85, 208, 166, 0.12);
+      --success: #78ddb7;
+      --danger: #ff9187;
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--text);
+      background: var(--page-bg);
+      font-family: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button,
+    a,
+    input {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(19, 120, 92, 0.16);
+      outline-offset: 2px;
+    }
+
+    .main-content {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .dashboard-container {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .admin-section {
+      width: 100%;
+      max-width: 620px;
+      overflow: visible;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-header h2 {
+      margin: 0;
+      color: var(--text);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .admin-form {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      padding: 22px;
+    }
+
+    .field-group {
+      position: relative;
+      display: grid;
+      gap: 7px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .admin-form label {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .admin-form input {
+      width: 100%;
+      height: 48px;
+      padding: 0 13px;
+      color: var(--text);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: none;
+      font-size: 14px;
+      transition: border 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .admin-form input:hover {
+      border-color: rgba(19, 120, 92, 0.38);
+    }
+
+    .admin-form input:focus {
+      background: var(--panel-bg);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
     .autocomplete-list {
-      border: 1px solid #ccc;
-      max-height: 150px;
-      overflow-y: auto;
-      background: white;
       position: absolute;
-      z-index: 10;
-      width: 90%;
-      left: 5%;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      z-index: 20;
+      top: 80px;
+      left: 0;
+      width: 100%;
+      max-height: 210px;
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
     }
+
     .autocomplete-list div {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       padding: 8px 12px;
+      color: var(--text);
+      font-size: 13px;
       cursor: pointer;
+      border-bottom: 1px solid var(--line);
     }
+
+    .autocomplete-list div:last-child {
+      border-bottom: 0;
+    }
+
     .autocomplete-list div:hover {
-      background: #f0f0f0;
+      background: var(--primary-soft);
     }
+
+    .autocomplete-user {
+      font-weight: 650;
+    }
+
+    .autocomplete-balance {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .balance-card {
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+    }
+
+    .balance-card-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
     .balance-display {
-      font-weight: bold;
-      margin-bottom: 10px;
-      color: #007b00;
+      margin-top: 3px;
+      color: var(--success);
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+    }
+
+    .balance-display.empty {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .balance-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    .amount-wrap {
+      position: relative;
+    }
+
+    .amount-prefix {
+      position: absolute;
+      top: 50%;
+      left: 13px;
+      z-index: 2;
+      color: var(--muted);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    #amount {
+      padding-left: 28px;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .add-btn {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      color: #ffffff;
+      background: var(--primary);
+      border: 0;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+
+    .add-btn:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 7px 18px rgba(19, 120, 92, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .add-btn:disabled {
+      opacity: 0.68;
+      cursor: wait;
+      transform: none;
+    }
+
+    #lastAction {
+      min-height: 38px;
+      margin: 0 22px 20px;
+      padding: 10px 12px;
+      color: var(--muted);
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    #lastAction:empty {
+      display: none;
+    }
+
+    #lastAction.success {
+      color: var(--success);
+      background: var(--primary-soft);
+      border-color: rgba(19, 120, 92, 0.16);
+    }
+
+    #lastAction.error {
+      color: var(--danger);
+      background: rgba(200, 61, 50, 0.08);
+      border-color: rgba(200, 61, 50, 0.16);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 30000;
+      left: 50%;
+      bottom: 28px;
+      visibility: hidden;
+      min-width: 180px;
+      max-width: calc(100% - 32px);
+      padding: 11px 16px;
+      opacity: 0;
+      color: #ffffff;
+      background: #17232e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      font-size: 13px;
+      text-align: center;
+      transform: translate(-50%, 8px);
+      transition: 180ms ease;
+    }
+
+    .toast.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 680px) {
+      .dashboard-container {
+        align-items: start;
+        padding: 12px;
+      }
+
+      .admin-section {
+        margin-top: 0;
+      }
+
+      .section-header {
+        min-height: 62px;
+        padding: 12px 16px;
+      }
+
+      .admin-form {
+        padding: 16px;
+      }
+
+      #lastAction {
+        margin: 0 16px 16px;
+      }
+
+      .form-actions,
+      .add-btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
+
 <body>
   <script>
-    // Redirect to login if token missing
     const token = localStorage.getItem("adminToken");
+
     if (!token) {
       alert("Access denied. Please login.");
       window.location.href = "/admin-panel/login.html";
@@ -48,40 +418,81 @@
         <div class="section-header">
           <h2>Add Balance to User</h2>
         </div>
-        <form id="addBalanceForm" class="admin-form" autocomplete="off" style="position:relative;">
-          <label for="username">Username</label>
-          <input type="text" id="username" placeholder="Enter username..." required autocomplete="off" oninput="onUserInput()" />
-          <div id="autocomplete" class="autocomplete-list" style="display:none;"></div>
 
-          <div id="balanceDisplay" class="balance-display"></div>
+        <form id="addBalanceForm" class="admin-form" autocomplete="off">
+          <div class="field-group">
+            <label for="username">Username</label>
+            <input
+              type="text"
+              id="username"
+              placeholder="Search for a username..."
+              required
+              autocomplete="off"
+              oninput="onUserInput()"
+            />
+            <div id="autocomplete" class="autocomplete-list" style="display:none;"></div>
+          </div>
 
-          <label for="amount">Amount</label>
-          <input type="number" id="amount" placeholder="Enter amount..." min="0.01" step="0.01" required />
+          <div class="balance-card">
+            <div>
+              <div class="balance-card-label">Current Balance</div>
+              <div id="balanceDisplay" class="balance-display empty">
+                Select a user
+              </div>
+            </div>
+            <div class="balance-icon" aria-hidden="true">
+              <i class="fa fa-wallet"></i>
+            </div>
+          </div>
 
-          <button type="submit" class="add-btn"><i class="fa fa-plus"></i> Add Balance</button>
+          <div class="field-group">
+            <label for="amount">Amount</label>
+            <div class="amount-wrap">
+              <span class="amount-prefix">$</span>
+              <input
+                type="number"
+                id="amount"
+                placeholder="0.00"
+                min="0.01"
+                step="0.01"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="add-btn" id="submitBalance">
+              <i class="fa fa-plus"></i>
+              Add Balance
+            </button>
+          </div>
         </form>
-        <div id="lastAction" style="margin-top:1rem;"></div>
+
+        <div id="lastAction"></div>
       </section>
     </main>
   </div>
 
-  <!-- Toast Notification -->
   <div id="toast" class="toast"></div>
 
   <script>
     let allUsersCache = [];
     let selectedUser = null;
 
-    // Fetch all users for autocomplete
     async function fetchAllUsers() {
       try {
-        const res = await fetch("/admin/users", {
-          headers: { "x-admin-token": localStorage.getItem("adminToken") }
+        const response = await fetch("/admin/users", {
+          headers: {
+            "x-admin-token": localStorage.getItem("adminToken")
+          }
         });
-        if (res.ok) {
-          allUsersCache = await res.json();
+
+        if (response.ok) {
+          allUsersCache = await response.json();
         }
-      } catch {}
+      } catch (error) {
+        allUsersCache = [];
+      }
     }
 
     fetchAllUsers();
@@ -89,122 +500,293 @@
     function onUserInput() {
       const input = document.getElementById("username");
       const query = input.value.trim().toLowerCase();
+      const balanceDisplay =
+        document.getElementById("balanceDisplay");
+
       selectedUser = null;
-      document.getElementById('balanceDisplay').textContent = "";
+      balanceDisplay.textContent = "Select a user";
+      balanceDisplay.className = "balance-display empty";
+
       if (!query) {
         document.getElementById("autocomplete").style.display = "none";
         return;
       }
-      const matches = allUsersCache.filter(u => u.username && u.username.toLowerCase().includes(query));
+
+      const matches = allUsersCache.filter(function (user) {
+        return (
+          user.username &&
+          user.username.toLowerCase().includes(query)
+        );
+      });
+
       showAutocomplete(matches, input);
     }
 
     function showAutocomplete(matches, input) {
       const list = document.getElementById("autocomplete");
       list.innerHTML = "";
-      if (matches.length === 0) {
+
+      if (!matches.length) {
         list.style.display = "none";
         return;
       }
-      matches.slice(0, 8).forEach(u => {
-        const div = document.createElement("div");
-        div.textContent = `${u.username} (Balance: $${Number(u.balance || 0).toFixed(2)})`;
-        div.onclick = () => {
-          input.value = u.username;
-          selectUser(u.username);
+
+      matches.slice(0, 8).forEach(function (user) {
+        const item = document.createElement("div");
+
+        const name = document.createElement("span");
+        name.className = "autocomplete-user";
+        name.textContent = user.username;
+
+        const balance = document.createElement("span");
+        balance.className = "autocomplete-balance";
+        balance.textContent =
+          "$" + Number(user.balance || 0).toFixed(2);
+
+        item.appendChild(name);
+        item.appendChild(balance);
+
+        item.onclick = function () {
+          input.value = user.username;
+          selectUser(user.username);
           list.style.display = "none";
         };
-        list.appendChild(div);
+
+        list.appendChild(item);
       });
+
       list.style.display = "block";
     }
 
     async function selectUser(username) {
-      // Fetch user data for up-to-date balance
+      const balanceDisplay =
+        document.getElementById("balanceDisplay");
+
       try {
-        const res = await fetch(`/admin/users/${encodeURIComponent(username)}`, {
-          headers: { "x-admin-token": localStorage.getItem("adminToken") }
-        });
-        if (res.ok) {
-          const data = await res.json();
+        const response = await fetch(
+          "/admin/users/" + encodeURIComponent(username),
+          {
+            headers: {
+              "x-admin-token":
+                localStorage.getItem("adminToken")
+            }
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
           selectedUser = data.user;
-          document.getElementById('balanceDisplay').textContent =
-            `Current Balance: $${Number(selectedUser.balance || 0).toFixed(2)}`;
+
+          balanceDisplay.textContent =
+            "$" +
+            Number(selectedUser.balance || 0).toFixed(2);
+
+          balanceDisplay.className = "balance-display";
         } else {
           selectedUser = null;
-          document.getElementById('balanceDisplay').textContent = "User not found.";
+          balanceDisplay.textContent = "User not found";
+          balanceDisplay.className =
+            "balance-display empty";
         }
-      } catch {
+      } catch (error) {
         selectedUser = null;
-        document.getElementById('balanceDisplay').textContent = "Error fetching user.";
+        balanceDisplay.textContent =
+          "Error fetching user";
+        balanceDisplay.className =
+          "balance-display empty";
       }
     }
 
-    // Handle submission
-    document.getElementById("addBalanceForm").onsubmit = async function(e) {
-      e.preventDefault();
-      const username = document.getElementById("username").value.trim();
-      const amount = parseFloat(document.getElementById("amount").value);
-      if (!username || isNaN(amount) || amount <= 0) {
-        showToast("Please enter a valid username and positive amount.");
-        return;
-      }
-      try {
-        const res = await fetch("/admin/add-balance", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-admin-token": localStorage.getItem("adminToken")
-          },
-          body: JSON.stringify({ username, amount })
-        });
-        if (res.ok) {
-          showToast("Balance added successfully!");
-          document.getElementById("lastAction").innerHTML =
-            `<span style="color:green;">Added $${amount.toFixed(2)} to <b>${username}</b></span> at ${new Date().toLocaleString()}`;
-          document.getElementById("addBalanceForm").reset();
-          document.getElementById("balanceDisplay").textContent = "";
-          fetchAllUsers();
-        } else {
-          const data = await res.json();
-          showToast("Error: " + (data.message || "Failed to add balance."));
-        }
-      } catch (err) {
-        showToast("Network error. Try again.");
-      }
-    };
+    document
+      .getElementById("addBalanceForm")
+      .addEventListener("submit", async function (event) {
+        event.preventDefault();
 
-    // Hide autocomplete on click outside
-    document.addEventListener('click', function(event) {
-      if (!event.target.closest('#autocomplete') && event.target.id !== 'username') {
-        document.getElementById('autocomplete').style.display = 'none';
+        const username =
+          document.getElementById("username").value.trim();
+
+        const amount =
+          parseFloat(
+            document.getElementById("amount").value
+          );
+
+        const submitButton =
+          document.getElementById("submitBalance");
+
+        const lastAction =
+          document.getElementById("lastAction");
+
+        if (!username || isNaN(amount) || amount <= 0) {
+          showToast(
+            "Enter a valid username and positive amount."
+          );
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.innerHTML =
+          '<i class="fa fa-spinner fa-spin"></i> Adding...';
+
+        try {
+          const response = await fetch("/admin/add-balance", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-token":
+                localStorage.getItem("adminToken")
+            },
+            body: JSON.stringify({
+              username,
+              amount
+            })
+          });
+
+          const data =
+            await response.json().catch(function () {
+              return {};
+            });
+
+          if (response.ok) {
+            showToast("Balance added successfully.");
+
+            lastAction.className = "success";
+            lastAction.innerHTML =
+              '<i class="fa fa-circle-check"></i> ' +
+              "Added $" +
+              amount.toFixed(2) +
+              " to <strong>" +
+              escapeHtml(username) +
+              "</strong> at " +
+              new Date().toLocaleString();
+
+            document
+              .getElementById("addBalanceForm")
+              .reset();
+
+            document
+              .getElementById("balanceDisplay")
+              .textContent =
+              "Select a user";
+
+            document
+              .getElementById("balanceDisplay")
+              .className =
+              "balance-display empty";
+
+            fetchAllUsers();
+          } else {
+            showToast(
+              "Error: " +
+                (data.message ||
+                  "Failed to add balance.")
+            );
+
+            lastAction.className = "error";
+            lastAction.textContent =
+              data.message ||
+              "Failed to add balance.";
+          }
+        } catch (error) {
+          showToast("Network error. Try again.");
+
+          lastAction.className = "error";
+          lastAction.textContent =
+            "Network error. Try again.";
+        } finally {
+          submitButton.disabled = false;
+          submitButton.innerHTML =
+            '<i class="fa fa-plus"></i> Add Balance';
+        }
+      });
+
+    document.addEventListener("click", function (event) {
+      const autocomplete =
+        document.getElementById("autocomplete");
+
+      if (
+        !event.target.closest("#autocomplete") &&
+        event.target.id !== "username"
+      ) {
+        autocomplete.style.display = "none";
       }
     });
 
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
+    function escapeHtml(value = "") {
+      return String(value).replace(
+        /[&<>"']/g,
+        function (character) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+          }[character];
+        }
+      );
+    }
+
+    function showToast(message) {
+      const toast =
+        document.getElementById("toast");
+
+      toast.textContent = message;
       toast.className = "toast show";
-      setTimeout(() => { toast.className = "toast"; }, 3000);
+
+      setTimeout(function () {
+        toast.className = "toast";
+      }, 3000);
     }
+
+    function applyTheme() {
+      const saved =
+        localStorage.getItem("adminDarkMode");
+
+      const dark =
+        saved === "true"
+          ? true
+          : saved === "false"
+            ? false
+            : window.matchMedia &&
+              window.matchMedia(
+                "(prefers-color-scheme: dark)"
+              ).matches;
+
+      document.documentElement.classList.toggle(
+        "dark",
+        dark
+      );
+
+      document.body.classList.toggle(
+        "dark",
+        dark
+      );
+    }
+
+    window.addEventListener("message", function (event) {
+      if (
+        event.data &&
+        event.data.type === "setDarkMode"
+      ) {
+        const dark =
+          Boolean(event.data.enable);
+
+        localStorage.setItem(
+          "adminDarkMode",
+          dark ? "true" : "false"
+        );
+
+        applyTheme();
+      }
+    });
+
+    window.addEventListener("storage", function (event) {
+      if (event.key === "adminDarkMode") {
+        applyTheme();
+      }
+    });
+
+    applyTheme();
   </script>
-<script>
-window.addEventListener("message", function(event) {
-  if (event.data && event.data.type === "setDarkMode") {
-    if (event.data.enable) {
-      document.body.classList.add("dark");
-      document.documentElement.classList.add("dark");
-    } else {
-      document.body.classList.remove("dark");
-      document.documentElement.classList.remove("dark");
-    }
-  }
-});
-// On load, also check localStorage (for direct navigation)
-if (localStorage.getItem("adminDarkMode") === "true") {
-  document.body.classList.add("dark");
-  document.documentElement.classList.add("dark");
-}
-</script>
 </body>
 </html>
