@@ -215,7 +215,9 @@
                 <span>Weekly registration trend</span>
               </div>
             </div>
-            <canvas id="chartUsers"></canvas>
+            <div class="chart-canvas-wrap">
+              <canvas id="chartUsers"></canvas>
+            </div>
           </article>
 
           <article class="chart-card">
@@ -225,7 +227,9 @@
                 <span>Monthly performance</span>
               </div>
             </div>
-            <canvas id="chartRevenue"></canvas>
+            <div class="chart-canvas-wrap">
+              <canvas id="chartRevenue"></canvas>
+            </div>
           </article>
         </section>
       </main>
@@ -470,9 +474,7 @@
 
     function showProfileDropdown(event) {
       event.stopPropagation();
-
-      const dropdown = document.getElementById("profileDropdown");
-      dropdown.classList.toggle("show");
+      document.getElementById("profileDropdown").classList.toggle("show");
     }
 
     function hideProfileDropdown() {
@@ -708,7 +710,7 @@
       }
 
       form.addEventListener("submit", async function (event) {
-        event.preventEvent;
+        event.preventDefault();
 
         msgEl.style.color = "var(--muted)";
         msgEl.textContent = "Working...";
@@ -880,7 +882,7 @@
 
     function onAppbarUserKeyDown(event) {
       if (event.key === "Enter") {
-        event.preventEvent();
+        event.preventDefault();
 
         const query = document
           .getElementById("appbarUserSearch")
