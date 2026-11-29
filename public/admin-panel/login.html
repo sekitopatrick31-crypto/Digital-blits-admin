@@ -27,64 +27,78 @@
   <style>
     :root {
       color-scheme: light;
-      --page: #edf1f5;
-      --surface: rgba(255, 255, 255, 0.94);
-      --surface-solid: #ffffff;
-      --field: rgba(248, 250, 252, 0.96);
-      --field-hover: #f3f6f8;
-      --line: #d5dde4;
-      --line-hover: #abb7c2;
-      --text: #18232e;
-      --muted: #667482;
+
+      --page: #e9eef3;
+      --text: #192630;
+      --muted: #647381;
       --primary: #13785c;
-      --primary-hover: #0f654d;
+      --primary-hover: #0e634b;
       --on-primary: #ffffff;
       --accent: #13785c;
-      --ring: rgba(19, 120, 92, 0.18);
-      --glass-line: rgba(255, 255, 255, 0.9);
+      --ring: rgba(19, 120, 92, 0.2);
+
+      --card-bg: rgba(255, 255, 255, 0.62);
+      --card-edge: rgba(255, 255, 255, 0.86);
+      --card-shine: rgba(255, 255, 255, 0.72);
+      --field-bg: rgba(255, 255, 255, 0.58);
+      --field-edge: rgba(106, 126, 143, 0.24);
+      --field-hover: rgba(255, 255, 255, 0.82);
+
       --danger-fg: #9f2218;
-      --danger-bg: #fbeeea;
+      --danger-bg: rgba(251, 238, 234, 0.88);
       --danger-edge: #b42318;
       --ok-fg: #0f5b3d;
-      --ok-bg: #e8f4ef;
+      --ok-bg: rgba(232, 244, 239, 0.88);
       --ok-edge: #13785c;
-      --shadow: 0 2px 5px rgba(24, 35, 46, 0.04),
-                0 24px 60px -32px rgba(24, 35, 46, 0.38);
-      --font: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+
+      --shadow:
+        0 2px 6px rgba(31, 48, 62, 0.04),
+        0 28px 80px -32px rgba(31, 48, 62, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+
+      --font: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     }
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --page: #101923;
-      --surface: rgba(25, 37, 50, 0.94);
-      --surface-solid: #192532;
-      --field: rgba(14, 23, 32, 0.96);
-      --field-hover: #1a2836;
-      --line: #354555;
-      --line-hover: #526477;
-      --text: #f2f5f7;
-      --muted: #a6b1bd;
+
+      --page: #0c141d;
+      --text: #f1f5f7;
+      --muted: #a4b1bd;
       --primary: #20a77a;
       --primary-hover: #29b98a;
       --on-primary: #071811;
       --accent: #55d0a6;
-      --ring: rgba(85, 208, 166, 0.22);
-      --glass-line: rgba(173, 194, 216, 0.13);
+      --ring: rgba(85, 208, 166, 0.25);
+
+      --card-bg: rgba(22, 33, 45, 0.7);
+      --card-edge: rgba(189, 213, 233, 0.16);
+      --card-shine: rgba(255, 255, 255, 0.08);
+      --field-bg: rgba(9, 17, 25, 0.48);
+      --field-edge: rgba(164, 183, 199, 0.2);
+      --field-hover: rgba(20, 33, 45, 0.8);
+
       --danger-fg: #ffa59c;
       --danger-bg: rgba(229, 83, 75, 0.14);
       --danger-edge: #e5534b;
       --ok-fg: #78ddb7;
       --ok-bg: rgba(70, 197, 156, 0.14);
       --ok-edge: #55d0a6;
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.22),
-                0 24px 60px -32px rgba(0, 0, 0, 0.64);
+
+      --shadow:
+        0 2px 8px rgba(0, 0, 0, 0.28),
+        0 30px 90px -32px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.035) inset;
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
 
-    html, body {
+    html,
+    body {
       min-width: 320px;
       margin: 0;
       padding: 0;
@@ -98,91 +112,140 @@
       font-size: 16px;
       line-height: 1.5;
       color: var(--text);
-      background:
-        radial-gradient(circle at 12% 10%, rgba(93, 137, 163, 0.12), transparent 28rem),
-        radial-gradient(circle at 88% 86%, rgba(19, 120, 92, 0.07), transparent 24rem),
-        var(--page);
+      background: var(--page);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    .page {
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Quiet architectural background */
-    .bg {
+    /* Ambient gradient background */
+    .ambient {
       position: fixed;
       inset: 0;
       z-index: 0;
-      width: 100%;
-      height: 100%;
       overflow: hidden;
       pointer-events: none;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(119, 161, 185, 0.18), transparent 34%),
+        radial-gradient(ellipse at 86% 85%, rgba(19, 120, 92, 0.12), transparent 32%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 55%);
+    }
+
+    :root[data-theme="dark"] .ambient {
+      background:
+        radial-gradient(ellipse at 16% 12%, rgba(62, 100, 133, 0.28), transparent 36%),
+        radial-gradient(ellipse at 88% 84%, rgba(20, 142, 103, 0.17), transparent 34%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.025), transparent 55%);
+    }
+
+    .glow {
+      position: absolute;
+      width: min(52vw, 680px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.75;
+      will-change: transform;
+    }
+
+    .glow-one {
+      top: -25%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.62), rgba(151, 185, 204, 0.17) 42%, transparent 70%);
+      animation: drift-one 22s ease-in-out infinite alternate;
+    }
+
+    .glow-two {
+      right: -16%;
+      bottom: -34%;
+      background: radial-gradient(circle, rgba(34, 157, 117, 0.22), rgba(34, 157, 117, 0.08) 42%, transparent 70%);
+      animation: drift-two 26s ease-in-out infinite alternate;
+    }
+
+    .glow-three {
+      top: 34%;
+      right: 18%;
+      width: min(28vw, 360px);
+      background: radial-gradient(circle, rgba(150, 177, 201, 0.18), transparent 68%);
+      animation: drift-three 19s ease-in-out infinite alternate;
+    }
+
+    :root[data-theme="dark"] .glow-one {
+      background: radial-gradient(circle, rgba(70, 105, 135, 0.34), rgba(65, 99, 127, 0.1) 45%, transparent 70%);
+    }
+
+    :root[data-theme="dark"] .glow-two {
+      background: radial-gradient(circle, rgba(32, 167, 122, 0.2), rgba(32, 167, 122, 0.06) 45%, transparent 70%);
+    }
+
+    :root[data-theme="dark"] .glow-three {
+      background: radial-gradient(circle, rgba(102, 139, 173, 0.16), transparent 68%);
+    }
+
+    .bg-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       opacity: 0.34;
     }
 
-    .bg .ring-line {
+    .bg-art circle {
       fill: none;
-      stroke: rgba(80, 107, 126, 0.18);
+      stroke: rgba(66, 91, 110, 0.17);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
 
-    :root[data-theme="dark"] .bg .ring-line {
-      stroke: rgba(166, 189, 210, 0.13);
+    :root[data-theme="dark"] .bg-art circle {
+      stroke: rgba(173, 198, 217, 0.13);
     }
 
-    .bg .ring-dash {
+    .bg-art .dashed {
       stroke-dasharray: 2 12;
     }
 
-    .bg .ring-long {
-      stroke-dasharray: 90 44;
+    .bg-art .accent-dot {
+      fill: var(--accent);
+      stroke: none;
+      opacity: 0.6;
     }
 
-    .bg .dot {
-      fill: var(--accent);
-      opacity: 0.62;
-    }
-
-    .bg .dot-dim {
-      fill: var(--accent);
-      opacity: 0.28;
+    .page {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .topbar {
       display: flex;
       justify-content: flex-end;
-      padding: 20px 22px 0;
+      padding: 20px 24px 0;
     }
 
     .theme {
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      width: 74px;
-      height: 38px;
+      width: 76px;
+      height: 40px;
       padding: 0;
       color: var(--muted);
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-line);
+      background: var(--card-bg);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid var(--card-edge);
       border-radius: 999px;
-      box-shadow: 0 4px 14px rgba(24, 35, 46, 0.06);
+      box-shadow: 0 8px 24px rgba(24, 39, 51, 0.08);
       cursor: pointer;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .theme:hover {
-      border-color: var(--line-hover);
-      box-shadow: 0 5px 18px rgba(24, 35, 46, 0.1);
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(24, 39, 51, 0.12);
     }
 
     .theme:focus-visible {
@@ -192,13 +255,14 @@
 
     .theme-thumb {
       position: absolute;
-      top: 3px;
-      left: 3px;
+      top: 4px;
+      left: 4px;
       width: 30px;
       height: 30px;
       background: var(--primary);
       border-radius: 999px;
-      transition: transform 0.22s cubic-bezier(.2,.75,.25,1);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+      transition: transform 0.24s cubic-bezier(.2, .75, .25, 1);
     }
 
     :root[data-theme="dark"] .theme-thumb {
@@ -234,28 +298,65 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 28px 16px;
+      perspective: 1200px;
     }
 
     .card {
+      position: relative;
       width: 100%;
-      max-width: 440px;
-      padding: 42px 42px 38px;
-      background: var(--surface);
-      -webkit-backdrop-filter: blur(22px) saturate(125%);
-      backdrop-filter: blur(22px) saturate(125%);
-      border: 1px solid var(--glass-line);
-      border-radius: 18px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), var(--shadow);
+      max-width: 448px;
+      padding: 44px 44px 40px;
+      overflow: hidden;
+      background:
+        linear-gradient(145deg, var(--card-shine), transparent 38%),
+        var(--card-bg);
+      -webkit-backdrop-filter: blur(28px) saturate(155%);
+      backdrop-filter: blur(28px) saturate(155%);
+      border: 1px solid var(--card-edge);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      animation: card-arrive 0.8s cubic-bezier(.2, .75, .25, 1) both;
+      transform-origin: center;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 12% auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      top: -150px;
+      right: -170px;
+      width: 310px;
+      height: 310px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(76, 182, 143, 0.13), transparent 70%);
+      pointer-events: none;
     }
 
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .card, .theme {
-        background: var(--surface-solid);
+      .card,
+      .theme {
+        background: #ffffff;
+      }
+
+      :root[data-theme="dark"] .card,
+      :root[data-theme="dark"] .theme {
+        background: #192532;
       }
     }
 
     .logo-link {
+      position: relative;
+      z-index: 1;
       display: block;
       width: max-content;
       margin: 0 auto 30px;
@@ -280,30 +381,36 @@
     }
 
     h1 {
+      position: relative;
+      z-index: 1;
       margin: 0 0 8px;
       text-align: center;
-      font-size: 1.65rem;
+      font-size: 1.68rem;
       line-height: 1.25;
       font-weight: 700;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.03em;
     }
 
     .lede {
+      position: relative;
+      z-index: 1;
       max-width: 34ch;
-      margin: 0 auto 29px;
+      margin: 0 auto 30px;
       text-align: center;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       color: var(--muted);
     }
 
     .field {
+      position: relative;
+      z-index: 1;
       margin-bottom: 19px;
     }
 
     .field label {
       display: block;
       margin-bottom: 7px;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       font-weight: 650;
       color: var(--text);
     }
@@ -315,27 +422,32 @@
     input {
       display: block;
       width: 100%;
-      height: 50px;
+      height: 51px;
       padding: 0 14px;
       font-family: inherit;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 500;
       color: var(--text);
-      background: var(--field);
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      background: var(--field-bg);
+      border: 1px solid var(--field-edge);
+      border-radius: 9px;
       outline: none;
       caret-color: var(--accent);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 1px 2px rgba(20, 35, 46, 0.025) inset;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
     input:hover {
       background: var(--field-hover);
-      border-color: var(--line-hover);
+      border-color: rgba(89, 113, 132, 0.4);
+    }
+
+    :root[data-theme="dark"] input:hover {
+      border-color: rgba(164, 183, 199, 0.38);
     }
 
     input:focus {
-      background: var(--field);
+      background: var(--field-hover);
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--ring);
     }
@@ -344,7 +456,7 @@
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus {
       -webkit-text-fill-color: var(--text);
-      -webkit-box-shadow: 0 0 0 1000px var(--surface-solid) inset;
+      -webkit-box-shadow: 0 0 0 1000px var(--field-bg) inset;
       caret-color: var(--accent);
     }
 
@@ -356,10 +468,10 @@
       position: absolute;
       top: 5px;
       right: 5px;
-      width: 40px;
-      height: 40px;
       display: grid;
       place-items: center;
+      width: 41px;
+      height: 41px;
       padding: 0;
       color: var(--muted);
       background: transparent;
@@ -376,13 +488,12 @@
 
     .reveal:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: 0;
     }
 
     .reveal svg {
+      display: block;
       width: 20px;
       height: 20px;
-      display: block;
     }
 
     .reveal .icon-hide {
@@ -398,33 +509,36 @@
     }
 
     #loginBtn {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 50px;
-      margin-top: 10px;
+      height: 51px;
+      margin-top: 9px;
       padding: 0 20px;
       font-family: inherit;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 650;
-      letter-spacing: 0.005em;
+      letter-spacing: 0.01em;
       color: var(--on-primary);
-      background: var(--primary);
-      border: 0;
-      border-radius: 8px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 75%, #063b2d));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      box-shadow: 0 5px 13px rgba(13, 98, 73, 0.2), 0 1px 2px rgba(0, 0, 0, 0.12);
       cursor: pointer;
-      transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
 
     #loginBtn:hover:enabled {
       background: var(--primary-hover);
-      box-shadow: 0 5px 14px rgba(19, 120, 92, 0.18);
+      box-shadow: 0 8px 20px rgba(13, 98, 73, 0.27);
+      transform: translateY(-1px);
     }
 
     #loginBtn:active:enabled {
-      transform: translateY(1px);
+      transform: translateY(0);
     }
 
     #loginBtn:focus-visible {
@@ -433,7 +547,7 @@
     }
 
     #loginBtn:disabled {
-      opacity: 0.72;
+      opacity: 0.75;
       cursor: progress;
     }
 
@@ -457,6 +571,8 @@
     }
 
     .error {
+      position: relative;
+      z-index: 1;
       margin-top: 16px;
       padding: 11px 14px;
       font-size: 0.875rem;
@@ -464,8 +580,11 @@
       line-height: 1.4;
       color: var(--danger-fg);
       background: var(--danger-bg);
+      border: 1px solid rgba(180, 35, 24, 0.12);
       border-left: 3px solid var(--danger-edge);
-      border-radius: 4px 8px 8px 4px;
+      border-radius: 5px 9px 9px 5px;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
     }
 
     .error:empty {
@@ -475,14 +594,16 @@
     .error.success {
       color: var(--ok-fg);
       background: var(--ok-bg);
+      border-color: rgba(19, 120, 92, 0.12);
       border-left-color: var(--ok-edge);
     }
 
     .foot {
-      padding: 6px 20px 24px;
+      padding: 6px 20px 25px;
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       color: var(--muted);
+      animation: fade-up 0.8s 0.15s both;
     }
 
     .foot p {
@@ -491,16 +612,56 @@
 
     .foot p + p {
       margin-top: 4px;
+      opacity: 0.82;
+    }
+
+    @keyframes card-arrive {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+        filter: blur(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes drift-one {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(8vw, 7vh, 0) scale(1.12); }
+    }
+
+    @keyframes drift-two {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-9vw, -7vh, 0) scale(1.12); }
+    }
+
+    @keyframes drift-three {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(-7vw, 8vh, 0); }
     }
 
     @media (min-width: 1200px) {
       .card {
         max-width: 460px;
-        padding: 44px 44px 40px;
+        padding: 46px 46px 42px;
       }
 
       .logo {
-        width: 142px;
+        width: 144px;
       }
     }
 
@@ -510,12 +671,12 @@
       }
 
       .stage {
-        padding: 14px;
+        padding: 16px 14px;
       }
 
       .card {
         padding: 32px 24px 28px;
-        border-radius: 14px;
+        border-radius: 17px;
       }
 
       .logo-link {
@@ -531,7 +692,11 @@
       }
 
       .lede {
-        margin-bottom: 24px;
+        margin-bottom: 25px;
+      }
+
+      .glow {
+        width: 85vw;
       }
     }
 
@@ -542,16 +707,13 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .btn-mark {
-        animation-duration: 2s;
-      }
-
-      .theme-thumb,
-      input,
-      .reveal,
-      #loginBtn,
-      .theme {
-        transition: none;
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
     }
 
@@ -571,29 +733,25 @@
   </style>
 </head>
 <body>
-  <svg class="bg" id="bgArt" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <g data-layer="rings" transform="translate(800 500)">
-      <g data-ring="0.9">
-        <circle class="ring-line" r="230" />
-        <circle class="dot" cx="230" cy="0" r="4" />
-        <circle class="dot-dim" cx="-163" cy="-163" r="3" />
+  <div class="ambient" aria-hidden="true">
+    <div class="glow glow-one"></div>
+    <div class="glow glow-two"></div>
+    <div class="glow glow-three"></div>
+
+    <svg class="bg-art" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+      <g transform="translate(800 500)">
+        <circle r="230" />
+        <circle class="dashed" r="350" />
+        <circle r="480" />
+        <circle class="dashed" r="640" />
+        <circle r="820" />
+        <circle class="accent-dot" cx="230" cy="0" r="4" />
+        <circle class="accent-dot" cx="0" cy="-350" r="4" />
+        <circle class="accent-dot" cx="340" cy="340" r="4" />
+        <circle class="accent-dot" cx="-453" cy="453" r="3" />
       </g>
-      <g data-ring="-0.55">
-        <circle class="ring-line ring-dash" r="350" />
-        <circle class="dot" cx="0" cy="-350" r="4" />
-        <circle class="dot-dim" cx="-248" cy="248" r="3" />
-      </g>
-      <g data-ring="0.38">
-        <circle class="ring-line ring-long" r="480" />
-        <circle class="dot" cx="340" cy="340" r="4.5" />
-      </g>
-      <g data-ring="-0.26">
-        <circle class="ring-line ring-dash" r="640" />
-        <circle class="dot-dim" cx="-640" cy="0" r="3.5" />
-        <circle class="dot" cx="453" cy="-453" r="3.5" />
-      </g>
-    </g>
-  </svg>
+    </svg>
+  </div>
 
   <div class="page">
     <header class="topbar">
@@ -764,7 +922,9 @@
         const mq = window.matchMedia("(prefers-color-scheme: dark)");
         const follow = function (event) {
           let saved = null;
-          try { saved = localStorage.getItem("dbTheme"); } catch (e) {}
+          try {
+            saved = localStorage.getItem("dbTheme");
+          } catch (e) {}
 
           if (!saved) {
             root.setAttribute("data-theme", event.matches ? "dark" : "light");
@@ -772,97 +932,15 @@
           }
         };
 
-        if (mq.addEventListener) mq.addEventListener("change", follow);
+        if (mq.addEventListener) {
+          mq.addEventListener("change", follow);
+        }
       }
 
       sync();
     })();
 
     document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
-
-  <script>
-    (function () {
-      const svg = document.getElementById("bgArt");
-      if (!svg) return;
-
-      const ringLayer = svg.querySelector('[data-layer="rings"]');
-      const rings = Array.from(svg.querySelectorAll("[data-ring]"));
-      const base = rings.map(r => parseFloat(r.getAttribute("data-ring")));
-      const angle = rings.map(() => 0);
-
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      let tx = 0, ty = 0, x = 0, y = 0;
-      let elapsed = 0;
-      let last = performance.now();
-      let running = false;
-
-      function paint() {
-        ringLayer.setAttribute(
-          "transform",
-          "translate(" +
-          (800 + x * 14).toFixed(2) + " " +
-          (500 + y * 10).toFixed(2) +
-          ")"
-        );
-
-        rings.forEach((ring, index) => {
-          ring.setAttribute("transform", "rotate(" + angle[index].toFixed(3) + ")");
-        });
-      }
-
-      function frame(now) {
-        if (!running) return;
-
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        elapsed += dt;
-
-        x += (tx - x) * Math.min(1, dt * 3);
-        y += (ty - y) * Math.min(1, dt * 3);
-
-        rings.forEach((ring, index) => {
-          angle[index] += base[index] * dt;
-        });
-
-        paint();
-        requestAnimationFrame(frame);
-      }
-
-      function start() {
-        if (running) return;
-        running = true;
-        last = performance.now();
-        requestAnimationFrame(frame);
-      }
-
-      function stop() {
-        running = false;
-        tx = ty = x = y = 0;
-        paint();
-      }
-
-      window.addEventListener("pointermove", function (event) {
-        if (reduceMotion.matches) return;
-        tx = (event.clientX / window.innerWidth - 0.5) * 2;
-        ty = (event.clientY / window.innerHeight - 0.5) * 2;
-      }, { passive: true });
-
-      document.documentElement.addEventListener("pointerleave", function () {
-        tx = 0;
-        ty = 0;
-      });
-
-      function sync() {
-        reduceMotion.matches ? stop() : start();
-      }
-
-      if (reduceMotion.addEventListener) {
-        reduceMotion.addEventListener("change", sync);
-      }
-
-      sync();
-    })();
   </script>
 </body>
 </html>
