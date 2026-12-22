@@ -602,7 +602,7 @@ router.post('/settings', asyncHandler(async (req, res) => {
     res.json({ success: true, settings: saved });
 }));
 
-// ===================== USERS API (RESTful) =====================
+// ===================== USERS API (RESTful) ===================== //
 router.get('/users', asyncHandler(async (_, res) => {
     const users = await User.find({}).lean();
     res.json(users);
@@ -961,148 +961,49 @@ router.patch('/withdrawals/:id/approve', asyncHandler(async (req, res) => {
     await Withdrawal.updateOne({ _id: id }, { $set: { status: "Approved" } });
     res.json({ success: true, status: "Approved" });
 }));
-
-// ===================== AUTOMATIC WITHDRAWAL REFUND =====================
 router.patch('/withdrawals/:id/reject', asyncHandler(async (req, res) => {
     const { id } = req.params;
-
-    // Reject and refund in one MongoDB transaction so the user is never
-    // left with a rejected withdrawal but without the corresponding refund.
     const session = await mongoose.startSession();
+    let rejectionResult;
 
     try {
-        let responseData = null;
-
         await session.withTransaction(async () => {
-            const withdrawal = await Withdrawal.findById(id).session(session).lean();
+            const withdrawal = await Withdrawal.findOneAndUpdate(
+                { _id: id, status: "Pending" },
+                { $set: { status: "Rejected", refundedAt: new Date().toISOString() } },
+                { new: true, session }
+            ).lean();
 
             if (!withdrawal) {
-                const error = new Error('Withdrawal not found');
-                error.statusCode = 404;
-                throw error;
-            }
-
-            const currentStatus = String(withdrawal.status || 'Pending').toLowerCase();
-
-            if (currentStatus !== 'pending') {
-                const error = new Error(
-                    currentStatus === 'rejected'
-                        ? 'This withdrawal has already been rejected and refunded.'
-                        : 'Only pending withdrawals can be rejected.'
-                );
-                error.statusCode = 409;
-                throw error;
-            }
-
-            if (withdrawal.refundProcessed === true) {
-                const error = new Error('This withdrawal has already been refunded.');
-                error.statusCode = 409;
-                throw error;
+                const existingWithdrawal = await Withdrawal.findById(id).session(session).lean();
+                rejectionResult = existingWithdrawal
+                    ? { alreadyProcessed: true }
+                    : { notFound: true };
+                return;
             }
 
             const amount = Number(withdrawal.amount);
-            if (!Number.isFinite(amount) || amount <= 0) {
-                const error = new Error('Withdrawal amount is invalid; refund was not processed.');
-                error.statusCode = 400;
-                throw error;
+            if (!withdrawal.username || !Number.isFinite(amount) || amount <= 0) {
+                throw new Error('Withdrawal has invalid refund details');
             }
 
-            // Withdrawal records may identify their owner by userId, username,
-            // or the legacy "user" username field. Support those existing shapes.
-            let user = null;
-            const possibleUserId =
-                withdrawal.userId ||
-                (withdrawal.user && typeof withdrawal.user === 'object'
-                    ? withdrawal.user._id
-                    : null);
-
-            if (possibleUserId && mongoose.Types.ObjectId.isValid(possibleUserId)) {
-                user = await User.findById(possibleUserId).session(session);
-            }
-
-            const username =
-                withdrawal.username ||
-                (typeof withdrawal.user === 'string' ? withdrawal.user : '') ||
-                (withdrawal.user && typeof withdrawal.user === 'object'
-                    ? withdrawal.user.username
-                    : '');
-
-            if (!user && username) {
-                user = await User.findOne({ username }).session(session);
-            }
-
-            if (!user) {
-                const error = new Error(
-                    'Could not find the account for this withdrawal. No refund was made.'
-                );
-                error.statusCode = 404;
-                throw error;
-            }
-
-            // Conditional update prevents duplicate refunds if two admins reject
-            // the same request at nearly the same time.
-            const rejectedWithdrawal = await Withdrawal.findOneAndUpdate(
-                {
-                    _id: id,
-                    refundProcessed: { $ne: true },
-                    $or: [
-                        { status: 'Pending' },
-                        { status: { $exists: false } },
-                        { status: null }
-                    ]
-                },
-                {
-                    $set: {
-                        status: 'Rejected',
-                        refundProcessed: true,
-                        refundedAt: new Date().toISOString()
-                    }
-                },
-                { new: true, session }
-            ).lean();
-
-            if (!rejectedWithdrawal) {
-                const error = new Error(
-                    'This withdrawal is no longer pending or has already been refunded.'
-                );
-                error.statusCode = 409;
-                throw error;
-            }
-
-            const updatedUser = await User.findOneAndUpdate(
-                { _id: user._id },
+            const user = await User.findOneAndUpdate(
+                { username: withdrawal.username },
                 { $inc: { balance: amount } },
                 { new: true, session }
             ).lean();
+            if (!user) throw new Error('Withdrawal user not found');
 
-            if (!updatedUser) {
-                const error = new Error('User account could not be updated; refund was not processed.');
-                error.statusCode = 404;
-                throw error;
-            }
-
-            responseData = {
-                success: true,
-                status: 'Rejected',
-                refunded: amount,
-                balance: updatedUser.balance
-            };
+            rejectionResult = { status: "Rejected", refundedAmount: amount };
         });
 
-        return res.json(responseData);
-    } catch (error) {
-        if (error.statusCode) {
-            return res.status(error.statusCode).json({
-                success: false,
-                message: error.message
-            });
-        }
-        throw error;
+        if (rejectionResult?.notFound) return res.status(404).json({ success: false, message: 'Withdrawal not found' });
+        if (rejectionResult?.alreadyProcessed) return res.status(409).json({ success: false, message: 'Withdrawal has already been processed' });
+        res.json({ success: true, ...rejectionResult });
     } finally {
         await session.endSession();
     }
 }));
-
 router.delete('/withdrawals/:id', asyncHandler(async (req, res) => {
     const { id } = req.params;
     const result = await Withdrawal.deleteOne({ _id: id });
@@ -1325,7 +1226,7 @@ router.get('/tracked-clicks/export', asyncHandler(async (req, res) => {
             geo.country || '',
             geo.isp || '',
             (it.userAgent || '').replace(/"/g, '""')
-        ].map(v => `"${String(v || '').replace(/"/g, '""')}"').join(',');
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
     });
     const csv = [headers.join(','), ...rows].join('\n');
     res.setHeader('Content-Disposition', 'attachment; filename=tracked_clicks.csv');
@@ -1469,7 +1370,7 @@ router.post('/service-links/delete-keys', asyncHandler(async (req, res) => {
     return res.json({ success: true, message: 'Keys removed', data: saved.serviceLinks || current });
   } catch (err) {
     console.error('POST /admin/service-links/delete-keys error:', err);
-    return res.status(500).json({ success: false, message: 'Failed to delete service links' });
+    return res.status(500).json({ success: false, message: 'Failed to delete keys' });
   }
 }));
 
